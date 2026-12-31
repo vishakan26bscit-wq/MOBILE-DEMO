@@ -1668,6 +1668,44 @@ select:focus {
   margin-bottom: 1.5rem;
 }
 
+.music-card {
+  margin-bottom: 1.5rem;
+}
+
+.music-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.music-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.music-box h3 {
+  margin: 0.1rem 0 0;
+  font-size: 0.96rem;
+}
+
+.music-box p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .music-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .social-card {
   margin-bottom: 1.5rem;
 }
