@@ -1668,6 +1668,64 @@ select:focus {
   margin-bottom: 1.5rem;
 }
 
+.plag-card {
+  margin-bottom: 1.5rem;
+}
+
+.plag-types-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.plag-type-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+}
+
+.plag-type-item h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.94rem;
+}
+
+.plag-type-item p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.plag-example-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+}
+
+.plag-original strong {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+  margin-bottom: 0.25rem;
+}
+
+.plag-original p {
+  margin: 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .plag-types-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .resp-card {
   margin-bottom: 1.5rem;
 }
