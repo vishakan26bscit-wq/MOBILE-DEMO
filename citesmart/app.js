@@ -9,6 +9,7 @@
     citations: [],
     activity: [],
     completedGuides: [],
+    completedModules: [],
     bestQuizScore: null,
     tipIndex: 0,
     students: [],
@@ -1403,6 +1404,108 @@
     });
   }
 
+  /* Local Lesson / Module Progress Tracking */
+  function getLearnModules() {
+    return $$("#view-learn article[aria-labelledby]").map((card) => {
+      const id = card.getAttribute("aria-labelledby");
+      const title = card.querySelector("h2")?.textContent.trim() || id;
+      const badge = card.querySelector(".badge")?.textContent.trim() || "Module";
+      return { id, title, badge, card };
+    });
+  }
+
+  function toggleModuleComplete(modId, modTitle) {
+    if (!Array.isArray(state.completedModules)) state.completedModules = [];
+    const exists = state.completedModules.includes(modId);
+    if (exists) {
+      state.completedModules = state.completedModules.filter((x) => x !== modId);
+    } else {
+      state.completedModules.push(modId);
+      addActivity("Completed Lesson", modTitle, "badge-success");
+    }
+    saveState();
+    syncModuleButtons();
+    renderProgress();
+    renderDashboard();
+  }
+
+  function syncModuleButtons() {
+    const mods = getLearnModules();
+    const completed = state.completedModules || [];
+    mods.forEach(({ id, card }) => {
+      const done = completed.includes(id);
+      const statusEl = card.querySelector(".module-track-status");
+      const btn = card.querySelector("[data-mod-toggle]");
+      if (statusEl) {
+        statusEl.textContent = done ? "✓ Saved as completed locally" : "Not completed yet";
+        statusEl.classList.toggle("done", done);
+      }
+      if (btn) {
+        btn.textContent = done ? "✓ Completed" : "Mark Complete";
+        btn.className = `btn ${done ? "btn-secondary" : "btn-primary"} btn-sm`;
+      }
+    });
+
+    const checklist = $("#prog-modules-checklist");
+    const countEl = $("#prog-modules-count");
+    const barEl = $("#prog-modules-bar");
+    if (checklist && countEl && barEl) {
+      const doneCount = mods.filter((m) => completed.includes(m.id)).length;
+      countEl.textContent = `${doneCount} / ${mods.length}`;
+      barEl.style.width = `${mods.length ? Math.round((doneCount / mods.length) * 100) : 0}%`;
+      checklist.innerHTML = mods
+        .map((m) => {
+          const done = completed.includes(m.id);
+          return `
+          <div class="module-check-item ${done ? "done" : ""}">
+            <label>
+              <input type="checkbox" ${done ? "checked" : ""} data-prog-mod="${escapeHtml(m.id)}" data-prog-title="${escapeHtml(m.title)}" />
+              <span>${escapeHtml(m.title)}</span>
+            </label>
+          </div>`;
+        })
+        .join("");
+
+      checklist.querySelectorAll("[data-prog-mod]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          toggleModuleComplete(cb.dataset.progMod, cb.dataset.progTitle);
+        });
+      });
+    }
+  }
+
+  function initModuleTracking() {
+    const mods = getLearnModules();
+    mods.forEach(({ id, title, card }) => {
+      if (card.querySelector(".module-track-footer")) return;
+      const footer = document.createElement("div");
+      footer.className = "module-track-footer";
+      footer.innerHTML = `
+        <span class="module-track-status">Not completed yet</span>
+        <button class="btn btn-primary btn-sm" type="button" data-mod-toggle="${escapeHtml(id)}">Mark Complete</button>
+      `;
+      footer.querySelector("[data-mod-toggle]").addEventListener("click", () => {
+        toggleModuleComplete(id, title);
+      });
+      card.appendChild(footer);
+    });
+
+    const resetBtn = $("#reset-progress-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.completedModules = [];
+        state.completedGuides = [];
+        saveState();
+        syncModuleButtons();
+        renderGuides();
+        renderDashboard();
+        showToast("Local lesson progress cleared");
+      });
+    }
+
+    syncModuleButtons();
+  }
+
   /* Boot */
   applyTheme(state.theme);
   initEvents();
@@ -1418,5 +1521,6 @@
   renderGlossary();
   renderDashboard();
   renderAuthUI();
+  initModuleTracking();
   initGlobalSearch();
 })();

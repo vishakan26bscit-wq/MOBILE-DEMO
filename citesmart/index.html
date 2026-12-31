@@ -1493,6 +1493,21 @@
             </article>
           </div>
 
+          <h2 style="margin: 1.4rem 0 0.75rem;">Completed Lessons Checklist</h2>
+          <div class="card module-progress-card">
+            <div class="card-head">
+              <div>
+                <h3 style="margin: 0;">Learning Modules (<span id="prog-modules-count">0 / 14</span>)</h3>
+                <p class="muted" style="font-size: 0.82rem;">Automatically saved in your browser using localStorage.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="reset-progress-btn">Reset Progress</button>
+            </div>
+            <div class="progress-track" style="height: 8px; margin-bottom: 1rem;">
+              <div class="progress-fill" id="prog-modules-bar" style="width: 0%"></div>
+            </div>
+            <div id="prog-modules-checklist" class="module-checklist-grid"></div>
+          </div>
+
           <h2 style="margin: 1.4rem 0 0.75rem;">Achievement Badges</h2>
           <div class="badges-grid" id="achievements-grid">
             <!-- Populated by app.js -->
