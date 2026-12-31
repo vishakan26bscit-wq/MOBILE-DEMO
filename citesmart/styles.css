@@ -1668,6 +1668,84 @@ select:focus {
   margin-bottom: 1.5rem;
 }
 
+.cite-guide-card {
+  margin-bottom: 1.5rem;
+}
+
+.cite-styles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+
+.cite-style-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cite-style-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.cite-style-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.cite-template,
+.cite-example {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+}
+
+.cite-template small,
+.cite-example small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+  margin-bottom: 0.25rem;
+}
+
+.cite-template code {
+  font-size: 0.78rem;
+  color: var(--primary-ink);
+  word-break: break-word;
+}
+
+.cite-example p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.cite-intext {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+
+@media (max-width: 1024px) {
+  .cite-styles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .attr-card {
   margin-bottom: 1.5rem;
 }
