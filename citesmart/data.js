@@ -325,5 +325,43 @@ window.CITESMART_DATA = {
       desc: "Trusted reference examples for formatting APA 7th, MLA 9th, and Chicago-style bibliographies.",
       url: "https://owl.purdue.edu/"
     }
+  ],
+
+  scenarios: [
+    {
+      id: "campus-poster",
+      context: "Campus Event Poster",
+      situation: "Your college club downloads a high-resolution photo from a random news website, crops out the small photographer credit at the corner, and prints it on 200 fest posters.",
+      answer: "avoid",
+      explanation: "Cropping out a credit and reusing a copyrighted news photo without a license violates both economic and moral rights. Use a CC0/CC BY photo or ask the publisher for permission."
+    },
+    {
+      id: "essay-quote",
+      context: "Academic Essay",
+      situation: "While writing a paper on renewable energy, you quote two short sentences from a journal article inside quotation marks and include an APA in-text citation plus full reference.",
+      answer: "safe",
+      explanation: "Brief quotation for commentary or academic analysis with proper citation is standard scholarly practice and avoids both plagiarism and infringement."
+    },
+    {
+      id: "cc-nc-merch",
+      context: "Student Startup Merch",
+      situation: "A student designs college tote bags to sell at a fundraiser using an illustration licensed under CC BY-NC 4.0.",
+      answer: "avoid",
+      explanation: "The NC (Non-Commercial) condition prohibits selling products or earning commercial revenue from the work without separate permission from the creator."
+    },
+    {
+      id: "wiki-slide",
+      context: "Class Slide Deck",
+      situation: "You place a CC BY 4.0 diagram from Wikimedia Commons onto your presentation slide and plan to add the author, title, link, and license underneath.",
+      answer: "caution",
+      explanation: "This is allowed as long as you actually follow the CC BY 4.0 terms—include a complete TASL attribution (Title, Author, Source, License) and note any edits."
+    },
+    {
+      id: "youtube-song",
+      context: "Department Promo Video",
+      situation: "You add 25 seconds of a trending movie soundtrack behind your college department’s public YouTube promo video, thinking it’s safe because it’s under 30 seconds.",
+      answer: "avoid",
+      explanation: "There is no universal '30-second rule' in copyright law. Publicly uploading copyrighted music without a sync license can trigger muting, claims, or takedowns."
+    }
   ]
 };

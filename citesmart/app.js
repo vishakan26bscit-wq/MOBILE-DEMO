@@ -200,6 +200,70 @@
     });
   }
 
+  /* Scenario Learning */
+  const scenarioChoices = {};
+  function renderScenarios() {
+    const list = $("#scenarios-list");
+    if (!list || !DATA.scenarios) return;
+
+    const labels = {
+      safe: "✓ Safe to Use",
+      caution: "⚠ Check License & Cite",
+      avoid: "✕ Ask Permission / Avoid"
+    };
+
+    const answered = Object.keys(scenarioChoices).length;
+    const correctCount = DATA.scenarios.filter((s) => scenarioChoices[s.id] === s.answer).length;
+    const scorePill = $("#scenario-score-pill");
+    if (scorePill) {
+      scorePill.textContent = answered
+        ? `${correctCount}/${answered} right (${DATA.scenarios.length} total)`
+        : `0 / ${DATA.scenarios.length} decided`;
+    }
+
+    list.innerHTML = DATA.scenarios
+      .map((s) => {
+        const picked = scenarioChoices[s.id];
+        const isCorrect = picked && picked === s.answer;
+        return `
+        <div class="scenario-item">
+          <div class="scenario-item-head">
+            <span class="badge badge-teal">${escapeHtml(s.context)}</span>
+            ${
+              picked
+                ? `<span class="badge ${isCorrect ? "badge-success" : "badge-danger"}">${isCorrect ? "Good Call" : "Try Again"}</span>`
+                : ""
+            }
+          </div>
+          <p>${escapeHtml(s.situation)}</p>
+          <div class="scenario-actions">
+            ${Object.entries(labels)
+              .map(
+                ([key, label]) =>
+                  `<button class="chip ${picked === key ? "active" : ""}" type="button" data-sc-id="${s.id}" data-sc-choice="${key}">${label}</button>`
+              )
+              .join("")}
+          </div>
+          ${
+            picked
+              ? `<div class="scenario-feedback ${isCorrect ? "correct" : "wrong"}">
+                   <strong>${isCorrect ? "✅ Spot on!" : `💡 Best choice: ${labels[s.answer]}`}</strong>
+                   <div style="margin-top: 0.25rem;">${escapeHtml(s.explanation)}</div>
+                 </div>`
+              : ""
+          }
+        </div>`;
+      })
+      .join("");
+
+    list.querySelectorAll("[data-sc-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        scenarioChoices[btn.dataset.scId] = btn.dataset.scChoice;
+        renderScenarios();
+      });
+    });
+  }
+
   /* Examples */
   let activeExampleFilter = "All";
   function renderExamples() {
@@ -1159,6 +1223,7 @@
   renderCCDecoder();
   renderGuides();
   renderExamples();
+  renderScenarios();
   renderResources();
   renderDashboard();
   renderAuthUI();
