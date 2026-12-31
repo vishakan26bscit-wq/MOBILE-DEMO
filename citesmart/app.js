@@ -1243,6 +1243,166 @@
     }
   }
 
+  /* Global Search across Lessons, Modules, Resources & Glossary */
+  function initGlobalSearch() {
+    const input = $("#global-search-input");
+    const clearBtn = $("#global-search-clear");
+    const panel = $("#global-search-results");
+    if (!input || !clearBtn || !panel) return;
+
+    function buildIndex() {
+      const items = [];
+
+      // Guides / Lessons
+      DATA.guides.forEach((g) => {
+        items.push({
+          group: "Lessons & Guides",
+          badge: g.tag,
+          title: g.title,
+          desc: g.body.slice(0, 88) + "…",
+          action: () => {
+            switchView("learn");
+            const gs = $("#guides-search");
+            if (gs) {
+              gs.value = g.title;
+              renderGuides();
+            }
+          }
+        });
+      });
+
+      // Learn view modules (Copyright Basics -> Safe Image Usage)
+      $$("#view-learn article[aria-labelledby]").forEach((card) => {
+        const heading = card.querySelector("h2");
+        if (!heading) return;
+        const badge = card.querySelector(".badge")?.textContent || "Module";
+        const bodyText = card.querySelector(".basics-lead, .muted")?.textContent || "";
+        items.push({
+          group: "Lessons & Guides",
+          badge,
+          title: heading.textContent.trim(),
+          desc: bodyText.trim().slice(0, 88) + (bodyText.trim().length > 88 ? "…" : ""),
+          action: () => {
+            switchView("learn");
+            setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          }
+        });
+      });
+
+      // Resources
+      DATA.resources.forEach((r) => {
+        items.push({
+          group: "Resources",
+          badge: r.type,
+          title: r.name,
+          desc: r.desc.slice(0, 88) + (r.desc.length > 88 ? "…" : ""),
+          action: () => {
+            switchView("resources");
+            setTimeout(() => $("#resources-grid")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          }
+        });
+      });
+
+      // Glossary terms
+      (DATA.glossary || []).forEach((g) => {
+        items.push({
+          group: "Glossary",
+          badge: "Dictionary",
+          title: g.term,
+          desc: g.def.slice(0, 88) + (g.def.length > 88 ? "…" : ""),
+          action: () => {
+            switchView("resources");
+            const gl = $("#glossary-search");
+            if (gl) {
+              gl.value = g.term;
+              renderGlossary();
+              setTimeout(() => gl.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+            }
+          }
+        });
+      });
+
+      return items;
+    }
+
+    const searchIndex = buildIndex();
+
+    function closePanel() {
+      panel.hidden = true;
+    }
+
+    function runSearch() {
+      const q = input.value.trim().toLowerCase();
+      clearBtn.hidden = !q;
+      if (!q) {
+        closePanel();
+        return;
+      }
+
+      const matches = searchIndex.filter(
+        (it) =>
+          it.title.toLowerCase().includes(q) ||
+          it.desc.toLowerCase().includes(q) ||
+          it.badge.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        panel.innerHTML = `<div class="gs-empty">No lessons or resources found for “${escapeHtml(q)}”.</div>`;
+        panel.hidden = false;
+        return;
+      }
+
+      const groups = {};
+      matches.slice(0, 12).forEach((m) => {
+        if (!groups[m.group]) groups[m.group] = [];
+        groups[m.group].push(m);
+      });
+
+      let html = "";
+      let flatIdx = 0;
+      const flatActions = [];
+      Object.entries(groups).forEach(([groupName, groupItems]) => {
+        html += `<div class="gs-group-label">${escapeHtml(groupName)}</div>`;
+        groupItems.forEach((m) => {
+          flatActions.push(m.action);
+          html += `
+            <button type="button" class="gs-item" data-gs-idx="${flatIdx++}">
+              <div>
+                <strong>${escapeHtml(m.title)}</strong>
+                <small>${escapeHtml(m.desc)}</small>
+              </div>
+              <span class="badge badge-teal">${escapeHtml(m.badge)}</span>
+            </button>`;
+        });
+      });
+
+      panel.innerHTML = html;
+      panel.hidden = false;
+
+      panel.querySelectorAll("[data-gs-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.gsIdx);
+          closePanel();
+          if (flatActions[idx]) flatActions[idx]();
+        });
+      });
+    }
+
+    input.addEventListener("input", runSearch);
+    input.addEventListener("focus", () => {
+      if (input.value.trim()) runSearch();
+    });
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      clearBtn.hidden = true;
+      closePanel();
+      input.focus();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".global-search-wrap")) closePanel();
+    });
+  }
+
   /* Boot */
   applyTheme(state.theme);
   initEvents();
@@ -1258,4 +1418,5 @@
   renderGlossary();
   renderDashboard();
   renderAuthUI();
+  initGlobalSearch();
 })();
