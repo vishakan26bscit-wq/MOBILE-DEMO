@@ -572,6 +572,7 @@
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let quizHistory = [];
 
   function renderQuiz() {
     const shell = $("#quiz-shell");
@@ -591,15 +592,38 @@
       }
       addActivity("Completed Quiz", `Scored ${quizScore}/${total} — ${tier}`, pct >= 70 ? "badge-success" : "badge-warning");
 
+      const reviewHtml = quizHistory
+        .map(
+          (item, i) => `
+          <div class="quiz-review-item ${item.isRight ? "right" : "wrong"}">
+            <div class="quiz-review-head">
+              <strong>Q${i + 1}. ${escapeHtml(item.question)}</strong>
+              <span class="badge ${item.isRight ? "badge-success" : "badge-danger"}">${item.isRight ? "Correct" : "Review"}</span>
+            </div>
+            ${
+              item.isRight
+                ? ""
+                : `<p class="quiz-review-ans">Your answer: ${escapeHtml(item.chosenText)}</p>`
+            }
+            <p class="quiz-review-ans"><strong>Correct answer:</strong> ${escapeHtml(item.correctText)}</p>
+            <small>${escapeHtml(item.explanation)}</small>
+          </div>`
+        )
+        .join("");
+
       shell.innerHTML = `
         <div class="quiz-result-box">
           <span class="badge badge-teal">${escapeHtml(tier)}</span>
           <div class="quiz-result-score">${quizScore} / ${total}</div>
-          <p class="muted">You answered ${pct}% of copyright awareness scenarios correctly.</p>
+          <p class="muted">You answered ${pct}% of the 10 copyright awareness questions correctly.</p>
           <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap;">
             <button class="btn btn-primary" type="button" id="quiz-retry-btn">Retake Quiz</button>
-            <button class="btn btn-secondary" type="button" data-goto-inner="learn">Review Guides</button>
+            <button class="btn btn-secondary" type="button" data-goto-inner="learn">Review Modules</button>
           </div>
+        </div>
+        <div class="quiz-review-list">
+          <h3>Answer Review (${total} Questions)</h3>
+          ${reviewHtml}
         </div>
       `;
 
@@ -607,6 +631,7 @@
         quizIndex = 0;
         quizScore = 0;
         quizAnswered = false;
+        quizHistory = [];
         renderQuiz();
       });
       shell.querySelector("[data-goto-inner]").addEventListener("click", () => switchView("learn"));
@@ -615,6 +640,7 @@
 
     const q = DATA.quizQuestions[quizIndex];
     const progressPct = Math.round((quizIndex / total) * 100);
+    const letters = ["A", "B", "C", "D"];
 
     shell.innerHTML = `
       <div class="quiz-top">
@@ -629,7 +655,7 @@
         ${q.options
           .map(
             (opt, idx) =>
-              `<button class="quiz-option" type="button" data-opt="${idx}">${escapeHtml(opt)}</button>`
+              `<button class="quiz-option" type="button" data-opt="${idx}"><span class="quiz-opt-letter">${letters[idx]}</span><span>${escapeHtml(opt)}</span></button>`
           )
           .join("")}
       </div>
@@ -642,7 +668,16 @@
         quizAnswered = true;
         const chosen = Number(btn.dataset.opt);
         const correct = q.answer;
-        if (chosen === correct) quizScore++;
+        const isRight = chosen === correct;
+        if (isRight) quizScore++;
+
+        quizHistory.push({
+          question: q.question,
+          isRight,
+          chosenText: q.options[chosen],
+          correctText: q.options[correct],
+          explanation: q.explanation
+        });
 
         shell.querySelectorAll(".quiz-option").forEach((b, i) => {
           b.disabled = true;
@@ -650,7 +685,6 @@
           else if (i === chosen) b.classList.add("wrong");
         });
 
-        const isRight = chosen === correct;
         $("#quiz-feedback-slot").innerHTML = `
           <div class="quiz-feedback">
             <strong>${isRight ? "✅ Correct!" : "❌ Not quite."}</strong>

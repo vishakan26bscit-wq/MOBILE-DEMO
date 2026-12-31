@@ -1490,6 +1490,9 @@ select:focus {
 
 .quiz-option {
   width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
   text-align: left;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
@@ -1500,6 +1503,73 @@ select:focus {
   font-size: 0.94rem;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.quiz-opt-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--primary-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.quiz-review-list {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.quiz-review-list h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.quiz-review-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 0.95rem;
+}
+
+.quiz-review-item.wrong {
+  border-left-color: var(--danger);
+}
+
+.quiz-review-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.quiz-review-head strong {
+  font-size: 0.88rem;
+  line-height: 1.38;
+}
+
+.quiz-review-ans {
+  margin: 0.18rem 0;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.quiz-review-item small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.79rem;
+  color: var(--text-subtle);
+  line-height: 1.42;
 }
 
 .quiz-option:hover:not(:disabled) {
