@@ -57,6 +57,14 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button class="account-btn" id="sidebar-auth-btn" type="button" data-goto="auth">
+          <span class="account-avatar" id="sidebar-avatar" aria-hidden="true">👤</span>
+          <span class="account-info">
+            <strong id="sidebar-user-name">Student Login</strong>
+            <small id="sidebar-user-meta">Sign in or register</small>
+          </span>
+        </button>
+
         <div class="progress-mini" id="sidebar-progress">
           <div class="progress-mini-head">
             <span>Literacy Progress</span>
@@ -89,10 +97,13 @@
           </div>
           <span class="brand-name">CiteSmart</span>
         </div>
-        <button class="icon-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme">
-          <span class="theme-icon-light" aria-hidden="true">☀️</span>
-          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
-        </button>
+        <div class="mobile-header-actions">
+          <button class="btn btn-secondary btn-sm" id="mobile-auth-btn" type="button" data-goto="auth">Login</button>
+          <button class="icon-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme">
+            <span class="theme-icon-light" aria-hidden="true">☀️</span>
+            <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          </button>
+        </div>
       </header>
 
       <main id="main-content" class="content" tabindex="-1">
@@ -704,6 +715,121 @@
           <h2 style="margin: 1.4rem 0 0.75rem;">Achievement Badges</h2>
           <div class="badges-grid" id="achievements-grid">
             <!-- Populated by app.js -->
+          </div>
+        </section>
+
+        <!-- View 9: Student Login & Registration -->
+        <section id="view-auth" class="view" aria-labelledby="auth-title">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Student Portal</span>
+              <h1 id="auth-title">Student Login &amp; Registration</h1>
+              <p class="section-sub">Sign in or create a local student account to personalize your CiteSmart dashboard and progress.</p>
+            </div>
+          </div>
+
+          <div class="auth-layout">
+            <div class="card auth-card">
+              <!-- Shown when logged in -->
+              <div id="auth-signed-in" class="auth-profile-panel" hidden>
+                <div class="auth-profile-head">
+                  <div class="auth-avatar-lg" id="profile-avatar">S</div>
+                  <div>
+                    <span class="badge badge-success">Signed In</span>
+                    <h2 id="profile-name" style="margin-top: 0.35rem;">Student</h2>
+                    <p class="muted" id="profile-meta"></p>
+                  </div>
+                </div>
+                <div class="auth-profile-details" id="profile-details"></div>
+                <div class="form-actions" style="margin-top: 1.25rem;">
+                  <button class="btn btn-primary" type="button" data-goto="home">Go to Dashboard</button>
+                  <button class="btn btn-ghost" type="button" id="logout-btn">Sign Out</button>
+                </div>
+              </div>
+
+              <!-- Shown when signed out -->
+              <div id="auth-forms-wrap">
+                <div class="auth-tabs" role="tablist" aria-label="Student account options">
+                  <button class="auth-tab active" type="button" role="tab" aria-selected="true" data-auth-tab="login">Student Login</button>
+                  <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="register">Register Account</button>
+                </div>
+
+                <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form" novalidate>
+                  <div class="field">
+                    <label for="login-identifier">Email or Student ID</label>
+                    <input id="login-identifier" type="text" autocomplete="username" placeholder="e.g., 26BSCIT001 or student@college.edu" required />
+                  </div>
+                  <div class="field">
+                    <label for="login-password">Password</label>
+                    <div class="password-wrap">
+                      <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                      <button class="pwd-toggle" type="button" data-toggle-pwd="login-password" aria-label="Show password">Show</button>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary btn-full" type="submit">Sign In</button>
+                  </div>
+                  <p class="auth-switch">New to CiteSmart? <button class="btn-link" type="button" data-auth-tab="register">Create a student account</button></p>
+                </form>
+
+                <!-- Registration Form -->
+                <form id="register-form" class="auth-form" hidden novalidate>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="reg-name">Full Name</label>
+                      <input id="reg-name" type="text" autocomplete="name" placeholder="e.g., Priya Nair" required />
+                    </div>
+                    <div class="field">
+                      <label for="reg-roll">Student ID / Roll No</label>
+                      <input id="reg-roll" type="text" placeholder="e.g., 26BSCIT014" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="reg-dept">Department / Class</label>
+                      <input id="reg-dept" type="text" placeholder="e.g., B.Sc IT" required />
+                    </div>
+                    <div class="field">
+                      <label for="reg-email">College Email</label>
+                      <input id="reg-email" type="email" autocomplete="email" placeholder="name@college.edu" required />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="reg-password">Password</label>
+                      <div class="password-wrap">
+                        <input id="reg-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters" minlength="6" required />
+                        <button class="pwd-toggle" type="button" data-toggle-pwd="reg-password" aria-label="Show password">Show</button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="reg-confirm">Confirm Password</label>
+                      <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" minlength="6" required />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary btn-full" type="submit">Register Student Account</button>
+                  </div>
+                  <p class="auth-switch">Already registered? <button class="btn-link" type="button" data-auth-tab="login">Sign in here</button></p>
+                </form>
+              </div>
+            </div>
+
+            <aside class="card auth-aside">
+              <span class="badge badge-teal">Why Register?</span>
+              <h2 style="margin-top: 0.6rem;">Track your academic copyright literacy</h2>
+              <ul class="auth-benefits">
+                <li><strong>Personalized Dashboard:</strong> See your name, department, and student ID across the app.</li>
+                <li><strong>Saved Progress:</strong> Keep your completed lessons, quiz scores, and citations organized.</li>
+                <li><strong>Offline-Ready Demo:</strong> Accounts are stored locally in this browser with SHA-256 hashed passwords.</li>
+              </ul>
+              <p class="disclaimer" style="margin-top: 1rem;">
+                <strong>Local Demo Notice:</strong> This frontend demo stores student accounts locally in your browser (`localStorage`) without a remote backend server.
+              </p>
+            </aside>
           </div>
         </section>
       </main>

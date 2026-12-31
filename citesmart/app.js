@@ -10,7 +10,9 @@
     activity: [],
     completedGuides: [],
     bestQuizScore: null,
-    tipIndex: 0
+    tipIndex: 0,
+    students: [],
+    currentStudentId: null
   };
 
   function loadState() {
@@ -879,6 +881,120 @@
         renderExamples();
       });
     });
+
+    /* Auth */
+    $$("[data-auth-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
+    });
+
+    $$("[data-toggle-pwd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePwd);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+      });
+    });
+
+    const registerForm = $("#register-form");
+    if (registerForm) {
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("#reg-name").value.trim();
+        const roll = $("#reg-roll").value.trim().toUpperCase();
+        const dept = $("#reg-dept").value.trim();
+        const email = $("#reg-email").value.trim().toLowerCase();
+        const pwd = $("#reg-password").value;
+        const confirm = $("#reg-confirm").value;
+
+        if (!name || !roll || !dept || !email || !pwd) {
+          setAuthAlert("Please fill in all required fields.");
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setAuthAlert("Please enter a valid college email address.");
+          return;
+        }
+        if (pwd.length < 6) {
+          setAuthAlert("Password must be at least 6 characters long.");
+          return;
+        }
+        if (pwd !== confirm) {
+          setAuthAlert("Passwords do not match.");
+          return;
+        }
+        const exists = state.students.some((s) => s.email === email || s.roll === roll);
+        if (exists) {
+          setAuthAlert("An account with this email or Student ID already exists.");
+          return;
+        }
+
+        const hash = await hashPassword(pwd);
+        const student = {
+          id: String(Date.now()),
+          name,
+          roll,
+          dept,
+          email,
+          passwordHash: hash,
+          joinedAt: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+        };
+        state.students.push(student);
+        state.currentStudentId = student.id;
+        saveState();
+        registerForm.reset();
+        setAuthAlert("");
+        addActivity("Student Registered", `${name} (${roll})`, "badge-success");
+        renderAuthUI();
+        showToast(`Welcome, ${name}!`);
+      });
+    }
+
+    const loginForm = $("#login-form");
+    if (loginForm) {
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idInput = $("#login-identifier").value.trim();
+        const pwd = $("#login-password").value;
+        if (!idInput || !pwd) {
+          setAuthAlert("Please enter your Email or Student ID and password.");
+          return;
+        }
+
+        const match = state.students.find(
+          (s) => s.email === idInput.toLowerCase() || s.roll === idInput.toUpperCase()
+        );
+        if (!match) {
+          setAuthAlert("No student account found with that Email or Student ID.");
+          return;
+        }
+
+        const hash = await hashPassword(pwd);
+        if (hash !== match.passwordHash) {
+          setAuthAlert("Incorrect password. Please try again.");
+          return;
+        }
+
+        state.currentStudentId = match.id;
+        saveState();
+        loginForm.reset();
+        setAuthAlert("");
+        renderAuthUI();
+        showToast(`Welcome back, ${match.name}!`);
+      });
+    }
+
+    const logoutBtn = $("#logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        state.currentStudentId = null;
+        saveState();
+        switchAuthTab("login");
+        renderAuthUI();
+        showToast("Signed out");
+      });
+    }
   }
 
   /* Service Worker registration (safe on http/https only) */
@@ -888,6 +1004,95 @@
         /* ignore registration errors in local preview */
       });
     });
+  }
+
+  /* Student Auth (Local Demo with SHA-256 hashing via Web Crypto) */
+  async function hashPassword(password) {
+    if (window.crypto && window.crypto.subtle) {
+      const data = new TextEncoder().encode(`citesmart:${password}`);
+      const buf = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    return `fallback:${btoa(unescape(encodeURIComponent(password)))}`;
+  }
+
+  function getCurrentStudent() {
+    if (!state.currentStudentId) return null;
+    return state.students.find((s) => s.id === state.currentStudentId) || null;
+  }
+
+  function setAuthAlert(message, type = "error") {
+    const el = $("#auth-alert");
+    if (!el) return;
+    if (!message) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    el.textContent = message;
+    el.className = `auth-alert ${type}`;
+    el.hidden = false;
+  }
+
+  function switchAuthTab(tab) {
+    setAuthAlert("");
+    $$(".auth-tab").forEach((btn) => {
+      const active = btn.dataset.authTab === tab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    const loginForm = $("#login-form");
+    const regForm = $("#register-form");
+    if (loginForm && regForm) {
+      loginForm.hidden = tab !== "login";
+      regForm.hidden = tab !== "register";
+    }
+  }
+
+  function renderAuthUI() {
+    const student = getCurrentStudent();
+    const signedInPanel = $("#auth-signed-in");
+    const formsWrap = $("#auth-forms-wrap");
+    const sideAvatar = $("#sidebar-avatar");
+    const sideName = $("#sidebar-user-name");
+    const sideMeta = $("#sidebar-user-meta");
+    const mobileBtn = $("#mobile-auth-btn");
+
+    if (student) {
+      const initial = (student.name || "S").trim().charAt(0).toUpperCase();
+      if (sideAvatar) sideAvatar.textContent = initial;
+      if (sideName) sideName.textContent = student.name;
+      if (sideMeta) sideMeta.textContent = `${student.roll} • ${student.dept}`;
+      if (mobileBtn) mobileBtn.textContent = initial;
+
+      if (signedInPanel && formsWrap) {
+        signedInPanel.hidden = false;
+        formsWrap.hidden = true;
+        $("#profile-avatar").textContent = initial;
+        $("#profile-name").textContent = student.name;
+        $("#profile-meta").textContent = `${student.dept} • Registered ${student.joinedAt}`;
+        $("#profile-details").innerHTML = `
+          <div class="profile-detail-box"><small>Student ID</small><strong>${escapeHtml(student.roll)}</strong></div>
+          <div class="profile-detail-box"><small>Email</small><strong>${escapeHtml(student.email)}</strong></div>
+        `;
+      }
+
+      const dashSub = $("#dash-level-sub");
+      if (dashSub) dashSub.textContent = `Welcome back, ${student.name}! Track your lessons, scores, and progress.`;
+    } else {
+      if (sideAvatar) sideAvatar.textContent = "👤";
+      if (sideName) sideName.textContent = "Student Login";
+      if (sideMeta) sideMeta.textContent = "Sign in or register";
+      if (mobileBtn) mobileBtn.textContent = "Login";
+
+      if (signedInPanel && formsWrap) {
+        signedInPanel.hidden = true;
+        formsWrap.hidden = false;
+      }
+
+      const dashSub = $("#dash-level-sub");
+      if (dashSub) dashSub.textContent = "Track your lessons, quiz scores, and overall progress.";
+    }
   }
 
   /* Boot */
@@ -902,4 +1107,5 @@
   renderExamples();
   renderResources();
   renderDashboard();
+  renderAuthUI();
 })();
