@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="CiteSmart — A responsive copyright awareness, fair use checker, citation builder, and licensing literacy app." />
+  <meta name="theme-color" content="#0D9488" />
+  <title>CiteSmart — Copyright Awareness & Smart Attribution</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Desktop / Tablet Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M16 3L5 8v8c0 7.1 4.7 13.7 11 15 6.3-1.3 11-7.9 11-15V8L16 3z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M11.5 16.2l3 3 6-6.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CiteSmart</span>
+          <span class="brand-tagline">Create boldly. Cite honestly.</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="side-nav">
+        <button class="nav-btn active" data-view="home" aria-current="page">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" data-view="checker">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Fair Use Checker</span>
+        </button>
+        <button class="nav-btn" data-view="cite">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/></svg>
+          <span>Citation Builder</span>
+        </button>
+        <button class="nav-btn" data-view="quiz">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+          <span>Awareness Quiz</span>
+        </button>
+        <button class="nav-btn" data-view="learn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+          <span>Learn & Licenses</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="progress-mini" id="sidebar-progress">
+          <div class="progress-mini-head">
+            <span>Literacy Progress</span>
+            <strong id="sidebar-progress-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebar-progress-bar" style="width: 0%"></div>
+          </div>
+          <p class="progress-mini-sub" id="sidebar-progress-label">0 of 6 guides read</p>
+        </div>
+
+        <button class="theme-toggle" id="theme-toggle-side" type="button" aria-label="Toggle color theme">
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          <span id="theme-label-side">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Mobile Top Bar -->
+      <header class="mobile-header">
+        <div class="brand-compact">
+          <div class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="18" height="18" fill="none">
+              <path d="M16 3L5 8v8c0 7.1 4.7 13.7 11 15 6.3-1.3 11-7.9 11-15V8L16 3z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M11.5 16.2l3 3 6-6.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="brand-name">CiteSmart</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme">
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+        </button>
+      </header>
+
+      <main id="main-content" class="content" tabindex="-1">
+        <!-- View 1: Home Dashboard -->
+        <section id="view-home" class="view active" aria-labelledby="home-title">
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="eyebrow">Copyright Awareness Companion</span>
+              <h1 id="home-title">Use creative work ethically. Cite every source clearly.</h1>
+              <p class="hero-sub">
+                Evaluate fair use risk, decode Creative Commons licenses, generate accurate citations, and test your knowledge—all offline-ready on any device.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-goto="checker">Check Usage Risk</button>
+                <button class="btn btn-secondary" data-goto="cite">Build a Citation</button>
+                <button class="btn btn-ghost" data-goto="quiz">Take the Quiz</button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="traffic-guide">
+                <div class="traffic-row green">
+                  <span class="dot"></span>
+                  <div>
+                    <strong>Go — Free to Use</strong>
+                    <span>Public Domain &amp; CC0</span>
+                  </div>
+                </div>
+                <div class="traffic-row amber">
+                  <span class="dot"></span>
+                  <div>
+                    <strong>Caution — Check Terms</strong>
+                    <span>Fair Use &amp; CC BY/NC/SA</span>
+                  </div>
+                </div>
+                <div class="traffic-row red">
+                  <span class="dot"></span>
+                  <div>
+                    <strong>Stop — Ask Permission</strong>
+                    <span>All Rights Reserved</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="stats-grid" aria-label="Your CiteSmart progress">
+            <article class="stat-card">
+              <span class="stat-label">Scenarios Checked</span>
+              <strong class="stat-value" id="stat-checks">0</strong>
+              <span class="stat-hint">Fair use evaluations</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Saved Citations</span>
+              <strong class="stat-value" id="stat-citations">0</strong>
+              <span class="stat-hint">In local library</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Quiz Best Score</span>
+              <strong class="stat-value" id="stat-quiz">—</strong>
+              <span class="stat-hint">Out of 10 questions</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Guides Completed</span>
+              <strong class="stat-value" id="stat-guides">0/6</strong>
+              <span class="stat-hint">Awareness modules</span>
+            </article>
+          </div>
+
+          <!-- Daily Tip + Recent Activity -->
+          <div class="two-col-grid">
+            <article class="card tip-card">
+              <div class="card-head">
+                <h2>Daily Copyright Tip</h2>
+                <button class="btn-link" id="next-tip-btn" type="button">Next tip →</button>
+              </div>
+              <span class="badge badge-teal" id="tip-category">Myth Buster</span>
+              <h3 id="tip-title"></h3>
+              <p id="tip-body"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>Recent Activity</h2>
+                <button class="btn-link" id="clear-history-btn" type="button">Clear</button>
+              </div>
+              <div id="recent-activity-list" class="activity-list">
+                <p class="empty-state">No activity yet. Try checking a scenario or saving a citation!</p>
+              </div>
+            </article>
+          </div>
+
+          <p class="disclaimer">
+            <strong>Educational Notice:</strong> CiteSmart provides general copyright and citation literacy guidance for students, educators, and creators. It is not formal legal advice. When in doubt, consult your institution’s librarian or legal counsel.
+          </p>
+        </section>
+
+        <!-- View 2: Fair Use & Risk Checker -->
+        <section id="view-checker" class="view" aria-labelledby="checker-title">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Interactive Evaluator</span>
+              <h1 id="checker-title">Fair Use &amp; Risk Checker</h1>
+              <p class="section-sub">Assess a planned reuse using the license type and the four fair use factors.</p>
+            </div>
+          </div>
+
+          <div class="preset-bar" aria-label="Example scenarios">
+            <span class="preset-label">Try a preset:</span>
+            <button class="chip" type="button" data-preset="student-deck">Student Slide Deck</button>
+            <button class="chip" type="button" data-preset="youtube-clip">Monetized YouTube Clip</button>
+            <button class="chip" type="button" data-preset="blog-photo">News Photo on Blog</button>
+            <button class="chip" type="button" data-preset="cc-remix">CC BY-SA Poster Remix</button>
+          </div>
+
+          <div class="checker-layout">
+            <form class="card checker-form" id="checker-form">
+              <div class="field">
+                <label for="scenario-title">What are you creating? (optional)</label>
+                <input id="scenario-title" type="text" placeholder="e.g., Infographic for history class presentation" />
+              </div>
+
+              <div class="field">
+                <label for="license-type">Source License Status</label>
+                <select id="license-type">
+                  <option value="arr">All Rights Reserved (Standard Copyright)</option>
+                  <option value="unknown">Unknown / No License Listed (Assume Protected)</option>
+                  <option value="cc-by">Creative Commons — CC BY (Attribution)</option>
+                  <option value="cc-by-nc">Creative Commons — CC BY-NC (Non-Commercial)</option>
+                  <option value="cc-by-sa">Creative Commons — CC BY-SA (ShareAlike)</option>
+                  <option value="cc-by-nd">Creative Commons — CC BY-ND (NoDerivatives)</option>
+                  <option value="cc0">Public Domain / CC0</option>
+                </select>
+              </div>
+
+              <div class="factor-group">
+                <h3>1. Purpose &amp; Character of Use</h3>
+                <div class="option-grid">
+                  <label class="radio-card">
+                    <input type="radio" name="purpose" value="2" checked />
+                    <span><strong>Educational / Transformative</strong><small>Critique, commentary, teaching, parody</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="purpose" value="1" />
+                    <span><strong>Personal / Informational</strong><small>Non-profit sharing, internal notes</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="purpose" value="0" />
+                    <span><strong>Commercial / Unchanged</strong><small>Ads, product sales, reposting as-is</small></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="factor-group">
+                <h3>2. Nature of the Original Work</h3>
+                <div class="option-grid">
+                  <label class="radio-card">
+                    <input type="radio" name="nature" value="2" checked />
+                    <span><strong>Factual &amp; Published</strong><small>News report, data, government doc</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="nature" value="1" />
+                    <span><strong>Mixed / Analytical</strong><small>Documentary, textbook chapter</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="nature" value="0" />
+                    <span><strong>Highly Creative / Unpublished</strong><small>Song, novel, art, private draft</small></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="factor-group">
+                <h3>3. Amount &amp; Substantiality Used</h3>
+                <div class="option-grid">
+                  <label class="radio-card">
+                    <input type="radio" name="amount" value="2" checked />
+                    <span><strong>Small Excerpt</strong><small>Brief quote or short clip needed</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="amount" value="1" />
+                    <span><strong>Moderate Portion</strong><small>Single chart, section, or verse</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="amount" value="0" />
+                    <span><strong>Entire Work / Key Hook</strong><small>Full image, article, or song chorus</small></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="factor-group">
+                <h3>4. Effect on the Market</h3>
+                <div class="option-grid">
+                  <label class="radio-card">
+                    <input type="radio" name="market" value="2" checked />
+                    <span><strong>No Market Harm</strong><small>Different audience or adds new value</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="market" value="1" />
+                    <span><strong>Uncertain Impact</strong><small>Could overlap slightly with original</small></span>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="market" value="0" />
+                    <span><strong>Replaces Original</strong><small>Users won’t need to buy/visit source</small></span>
+                  </label>
+                </div>
+              </div>
+            </form>
+
+            <!-- Live Result Panel -->
+            <aside class="card result-panel" aria-live="polite">
+              <div class="risk-meter-head">
+                <span class="badge" id="risk-badge">Low Risk</span>
+                <span class="score-pill" id="risk-score">8 / 8</span>
+              </div>
+              <h2 id="risk-heading">Likely Safe with Attribution</h2>
+              <p id="risk-summary"></p>
+
+              <div class="meter-bar">
+                <div class="meter-fill" id="risk-meter-fill" style="width: 100%"></div>
+              </div>
+
+              <div class="checklist-box">
+                <h3>Recommended Next Steps</h3>
+                <ul id="risk-checklist"></ul>
+              </div>
+
+              <div class="result-actions">
+                <button class="btn btn-primary" type="button" id="save-check-btn">Save to History</button>
+                <button class="btn btn-secondary" type="button" data-goto="cite">Cite This Source</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- View 3: Smart Citation Builder -->
+        <section id="view-cite" class="view" aria-labelledby="cite-title">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Accurate Attribution</span>
+              <h1 id="cite-title">Smart Citation Builder</h1>
+              <p class="section-sub">Generate APA 7th, MLA 9th, Chicago, or Creative Commons TASL attribution in seconds.</p>
+            </div>
+          </div>
+
+          <div class="cite-layout">
+            <form class="card cite-form" id="cite-form">
+              <div class="form-row">
+                <div class="field">
+                  <label for="cite-type">Source Type</label>
+                  <select id="cite-type">
+                    <option value="web">Website / Article</option>
+                    <option value="book">Book</option>
+                    <option value="image">Image / Artwork</option>
+                    <option value="video">Video</option>
+                    <option value="paper">Academic Paper</option>
+                    <option value="ai">AI-Assisted Content</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cite-format">Citation Format</label>
+                  <select id="cite-format">
+                    <option value="apa">APA 7th Edition</option>
+                    <option value="mla">MLA 9th Edition</option>
+                    <option value="chicago">Chicago (Author-Date)</option>
+                    <option value="tasl">CC Attribution (TASL)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="cite-author">Author / Creator</label>
+                  <input id="cite-author" type="text" placeholder="e.g., Maya Lin" value="Creative Commons" />
+                </div>
+                <div class="field">
+                  <label for="cite-year">Year Published</label>
+                  <input id="cite-year" type="text" placeholder="e.g., 2025" value="2025" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="cite-source-title">Title of Work</label>
+                <input id="cite-source-title" type="text" placeholder="e.g., About CC Licenses" value="About CC Licenses" />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="cite-site">Publisher / Site / Journal</label>
+                  <input id="cite-site" type="text" placeholder="e.g., Creative Commons" value="Creative Commons" />
+                </div>
+                <div class="field">
+                  <label for="cite-license">License (Optional)</label>
+                  <select id="cite-license">
+                    <option value="CC BY 4.0">CC BY 4.0</option>
+                    <option value="CC BY-SA 4.0">CC BY-SA 4.0</option>
+                    <option value="CC BY-NC 4.0">CC BY-NC 4.0</option>
+                    <option value="CC BY-ND 4.0">CC BY-ND 4.0</option>
+                    <option value="CC0 1.0">CC0 1.0 (Public Domain)</option>
+                    <option value="All Rights Reserved">All Rights Reserved</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="cite-url">URL or DOI</label>
+                <input id="cite-url" type="url" placeholder="https://example.org/resource" value="https://creativecommons.org/share-your-work/cclicenses/" />
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save to Library</button>
+                <button class="btn btn-ghost" type="button" id="cite-reset-btn">Clear Fields</button>
+              </div>
+            </form>
+
+            <aside class="card cite-preview-card">
+              <div class="card-head">
+                <h2>Live Preview</h2>
+                <span class="badge badge-teal" id="preview-format-badge">APA 7th</span>
+              </div>
+              <div class="citation-output" id="citation-output" aria-live="polite"></div>
+              <div class="preview-actions">
+                <button class="btn btn-primary" type="button" id="copy-citation-btn">Copy Citation</button>
+                <button class="btn btn-secondary" type="button" id="copy-html-btn">Copy HTML</button>
+              </div>
+              <div class="tasl-note">
+                <strong>Pro Tip (TASL):</strong> Strong open-license attribution includes <em>Title</em>, <em>Author</em>, <em>Source link</em>, and <em>License name</em>.
+              </div>
+            </aside>
+          </div>
+
+          <!-- Saved Citations Library -->
+          <div class="card library-card">
+            <div class="card-head">
+              <h2>Saved Citations Library (<span id="library-count">0</span>)</h2>
+              <div class="library-tools">
+                <input id="library-search" type="search" placeholder="Search saved citations..." aria-label="Search saved citations" />
+                <button class="btn btn-secondary btn-sm" type="button" id="export-citations-btn">Export .txt</button>
+              </div>
+            </div>
+            <div id="library-list" class="library-list">
+              <p class="empty-state">No saved citations yet. Build one above and click “Save to Library”.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: Awareness Quiz -->
+        <section id="view-quiz" class="view" aria-labelledby="quiz-title">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Test Your Knowledge</span>
+              <h1 id="quiz-title">Copyright Awareness Quiz</h1>
+              <p class="section-sub">Real-world scenarios on fair use, Creative Commons, attribution, and digital ethics.</p>
+            </div>
+          </div>
+
+          <div class="quiz-shell card" id="quiz-shell">
+            <!-- Dynamically rendered by app.js -->
+          </div>
+        </section>
+
+        <!-- View 5: Learn & Licenses -->
+        <section id="view-learn" class="view" aria-labelledby="learn-title">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Reference Library</span>
+              <h1 id="learn-title">Learn &amp; License Decoder</h1>
+              <p class="section-sub">Decode Creative Commons icons interactively and master essential copyright myths vs. facts.</p>
+            </div>
+          </div>
+
+          <!-- Interactive CC License Decoder -->
+          <article class="card decoder-card">
+            <div class="card-head">
+              <h2>Creative Commons License Decoder</h2>
+              <span class="badge badge-teal" id="cc-combo-label">CC BY 4.0</span>
+            </div>
+            <p class="muted">Toggle license conditions below to see what is permitted, restricted, and required.</p>
+
+            <div class="cc-toggles" role="group" aria-label="Creative Commons condition toggles">
+              <button class="cc-pill active" type="button" data-cc="BY" aria-pressed="true" disabled>
+                <strong>BY</strong>
+                <span>Attribution (Required)</span>
+              </button>
+              <button class="cc-pill" type="button" data-cc="NC" aria-pressed="false">
+                <strong>NC</strong>
+                <span>Non-Commercial</span>
+              </button>
+              <button class="cc-pill" type="button" data-cc="SA" aria-pressed="false">
+                <strong>SA</strong>
+                <span>ShareAlike</span>
+              </button>
+              <button class="cc-pill" type="button" data-cc="ND" aria-pressed="false">
+                <strong>ND</strong>
+                <span>NoDerivatives</span>
+              </button>
+            </div>
+
+            <div class="cc-result-grid" id="cc-result-grid">
+              <!-- Populated by app.js -->
+            </div>
+          </article>
+
+          <!-- Searchable Awareness Guides -->
+          <div class="guides-header">
+            <h2>Essential Guides &amp; Myth-Busters</h2>
+            <input id="guides-search" type="search" placeholder="Filter guides..." aria-label="Filter awareness guides" />
+          </div>
+
+          <div class="guides-grid" id="guides-grid">
+            <!-- Populated by app.js -->
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <button class="bottom-btn active" data-view="home" aria-current="page">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="bottom-btn" data-view="checker">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Check</span>
+        </button>
+        <button class="bottom-btn" data-view="cite">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/></svg>
+          <span>Cite</span>
+        </button>
+        <button class="bottom-btn" data-view="quiz">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+          <span>Quiz</span>
+        </button>
+        <button class="bottom-btn" data-view="learn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+          <span>Learn</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

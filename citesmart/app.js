@@ -1,0 +1,711 @@
+/* CiteSmart Application Logic (Offline-First, localStorage persisted) */
+(function () {
+  const DATA = window.CITESMART_DATA;
+  const STORAGE_KEY = "citesmart_state_v1";
+
+  const defaultState = {
+    theme: "light",
+    checksCount: 0,
+    citations: [],
+    activity: [],
+    completedGuides: [],
+    bestQuizScore: null,
+    tipIndex: 0
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultState };
+      const parsed = JSON.parse(raw);
+      return { ...defaultState, ...parsed };
+    } catch {
+      return { ...defaultState };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* ignore quota errors */
+    }
+  }
+
+  const state = loadState();
+
+  /* Helpers */
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function addActivity(label, detail, badgeClass = "badge-teal") {
+    state.activity.unshift({
+      label,
+      detail,
+      badgeClass,
+      time: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    });
+    state.activity = state.activity.slice(0, 6);
+    saveState();
+    renderDashboard();
+  }
+
+  /* Theme */
+  function applyTheme(theme) {
+    state.theme = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const sideLabel = $("#theme-label-side");
+    if (sideLabel) {
+      sideLabel.textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+    }
+    saveState();
+  }
+
+  function toggleTheme() {
+    applyTheme(state.theme === "dark" ? "light" : "dark");
+  }
+
+  /* Navigation */
+  function switchView(viewName) {
+    $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
+    $$(".nav-btn, .bottom-btn").forEach((btn) => {
+      const isActive = btn.dataset.view === viewName;
+      btn.classList.toggle("active", isActive);
+      if (isActive) {
+        btn.setAttribute("aria-current", "page");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  /* Dashboard */
+  function renderDashboard() {
+    $("#stat-checks").textContent = state.checksCount;
+    $("#stat-citations").textContent = state.citations.length;
+    $("#stat-quiz").textContent = state.bestQuizScore === null ? "—" : `${state.bestQuizScore}/${DATA.quizQuestions.length}`;
+    $("#stat-guides").textContent = `${state.completedGuides.length}/${DATA.guides.length}`;
+
+    const pct = Math.round((state.completedGuides.length / DATA.guides.length) * 100);
+    $("#sidebar-progress-pct").textContent = `${pct}%`;
+    $("#sidebar-progress-bar").style.width = `${pct}%`;
+    $("#sidebar-progress-label").textContent = `${state.completedGuides.length} of ${DATA.guides.length} guides read`;
+
+    const tip = DATA.tips[state.tipIndex % DATA.tips.length];
+    $("#tip-category").textContent = tip.category;
+    $("#tip-title").textContent = tip.title;
+    $("#tip-body").textContent = tip.body;
+
+    const actList = $("#recent-activity-list");
+    if (!state.activity.length) {
+      actList.innerHTML = `<p class="empty-state">No activity yet. Try checking a scenario or saving a citation!</p>`;
+    } else {
+      actList.innerHTML = state.activity
+        .map(
+          (item) => `
+          <div class="activity-item">
+            <div>
+              <strong>${escapeHtml(item.label)}</strong>
+              <small>${escapeHtml(item.detail)}</small>
+            </div>
+            <span class="badge ${item.badgeClass}">${escapeHtml(item.time)}</span>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  /* Fair Use & Risk Checker */
+  function evaluateChecker() {
+    const license = $("#license-type").value;
+    const purpose = Number($('input[name="purpose"]:checked').value);
+    const nature = Number($('input[name="nature"]:checked').value);
+    const amount = Number($('input[name="amount"]:checked').value);
+    const market = Number($('input[name="market"]:checked').value);
+    const score = purpose + nature + amount + market;
+
+    let badge = "Low Risk";
+    let badgeClass = "badge-success";
+    let heading = "Likely Safe with Proper Attribution";
+    let summary = "Your selections lean favorably toward lawful reuse. Always document your source and credit the creator clearly.";
+    let fillColor = "var(--success)";
+    let meterPct = Math.round((score / 8) * 100);
+    let steps = [];
+
+    if (license === "cc0") {
+      badge = "Public Domain / CC0";
+      badgeClass = "badge-success";
+      heading = "Free to Use & Remix";
+      summary = "CC0 and Public Domain works waive copyright restrictions so you can copy, adapt, and share—even commercially.";
+      meterPct = 100;
+      steps = [
+        "Double-check the source genuinely holds CC0 or Public Domain status.",
+        "Credit the creator as good ethical practice (even if not legally required).",
+        "Save the source URL for your records."
+      ];
+    } else if (license === "cc-by" || license === "cc-by-sa" || license === "cc-by-nc" || license === "cc-by-nd") {
+      const isCommercial = purpose === 0;
+      const isRestrictedNC = license === "cc-by-nc" && isCommercial;
+      const isND = license === "cc-by-nd";
+
+      if (isRestrictedNC) {
+        badge = "License Conflict";
+        badgeClass = "badge-danger";
+        heading = "Non-Commercial Restriction Applies";
+        summary = "You selected a commercial use with a CC BY-NC license. This violates the license unless you get direct permission.";
+        fillColor = "var(--danger)";
+        meterPct = 28;
+        steps = [
+          "Contact the creator to request a separate commercial license.",
+          "Or replace the asset with a CC BY, CC0, or Public Domain alternative."
+        ];
+      } else {
+        badge = isND ? "Caution — Verbatim Only" : "Permitted with License Terms";
+        badgeClass = isND ? "badge-warning" : "badge-success";
+        heading = `Allowed Under ${license.toUpperCase()}`;
+        summary = isND
+          ? "You may share this unedited with credit, but do NOT crop, remix, or distribute derivatives."
+          : "Follow the license requirements closely and include a full TASL attribution.";
+        fillColor = isND ? "var(--warning)" : "var(--success)";
+        meterPct = isND ? 68 : 90;
+        steps = [
+          "Add a complete TASL attribution (Title, Author, Source, License).",
+          "Link directly to the original license deed."
+        ];
+        if (license === "cc-by-sa") {
+          steps.push("License your adapted work under the same ShareAlike terms.");
+        }
+        if (isND) {
+          steps.push("Do not publish edited, translated, or remixed versions.");
+        }
+      }
+    } else {
+      // All Rights Reserved or Unknown
+      if (score >= 6) {
+        badge = "Lower Fair Use Risk";
+        badgeClass = "badge-success";
+        heading = "Factors Favor Fair Use";
+        summary = "While the source is protected, your transformative/educational use and limited excerpt reduce infringement risk.";
+        fillColor = "var(--success)";
+        steps = [
+          "Use only the smallest portion necessary to make your point.",
+          "Cite the original work clearly in your bibliography or credits.",
+          "Add original commentary, analysis, or critique."
+        ];
+      } else if (score >= 4) {
+        badge = "Moderate Risk";
+        badgeClass = "badge-warning";
+        heading = "Proceed with Caution";
+        summary = "Some factors weigh against fair use. Consider tightening the excerpt, asking permission, or using an open-licensed substitute.";
+        fillColor = "var(--warning)";
+        steps = [
+          "Trim the amount used or avoid using the 'heart' of the work.",
+          "Reach out to the rightsholder for written permission.",
+          "Look for CC BY or CC0 alternatives first."
+        ];
+      } else {
+        badge = "High Risk";
+        badgeClass = "badge-danger";
+        heading = "Ask Permission or Replace Source";
+        summary = "Your planned reuse closely mirrors the original or serves a commercial purpose with high market overlap.";
+        fillColor = "var(--danger)";
+        steps = [
+          "Do NOT publish without explicit written permission or a license.",
+          "Search openly licensed repositories (e.g., Wikimedia Commons, Unsplash).",
+          "Remember: giving credit alone does not prevent infringement."
+        ];
+      }
+    }
+
+    const badgeEl = $("#risk-badge");
+    badgeEl.textContent = badge;
+    badgeEl.className = `badge ${badgeClass}`;
+    $("#risk-score").textContent = license.startsWith("cc") ? license.toUpperCase() : `${score} / 8`;
+    $("#risk-heading").textContent = heading;
+    $("#risk-summary").textContent = summary;
+
+    const fill = $("#risk-meter-fill");
+    fill.style.width = `${Math.max(12, meterPct)}%`;
+    fill.style.background = fillColor;
+
+    $("#risk-checklist").innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+
+    return { badge, badgeClass, heading, score, license };
+  }
+
+  function applyPreset(key) {
+    const p = DATA.presets[key];
+    if (!p) return;
+    $("#scenario-title").value = p.title;
+    $("#license-type").value = p.license;
+    $(`input[name="purpose"][value="${p.purpose}"]`).checked = true;
+    $(`input[name="nature"][value="${p.nature}"]`).checked = true;
+    $(`input[name="amount"][value="${p.amount}"]`).checked = true;
+    $(`input[name="market"][value="${p.market}"]`).checked = true;
+    evaluateChecker();
+    showToast("Preset loaded");
+  }
+
+  /* Citation Builder */
+  function buildCitation() {
+    const type = $("#cite-type").value;
+    const format = $("#cite-format").value;
+    const author = $("#cite-author").value.trim() || "Unknown Author";
+    const year = $("#cite-year").value.trim() || "n.d.";
+    const title = $("#cite-source-title").value.trim() || "Untitled Work";
+    const site = $("#cite-site").value.trim();
+    const license = $("#cite-license").value;
+    const url = $("#cite-url").value.trim();
+
+    const formatLabels = {
+      apa: "APA 7th",
+      mla: "MLA 9th",
+      chicago: "Chicago",
+      tasl: "CC TASL"
+    };
+    $("#preview-format-badge").textContent = formatLabels[format];
+
+    let plain = "";
+    let html = "";
+
+    if (format === "tasl") {
+      plain = `"${title}" by ${author}${site ? `, via ${site}` : ""}${url ? ` (${url})` : ""}. Licensed under ${license}.`;
+      html = `&ldquo;${escapeHtml(title)}&rdquo; by ${escapeHtml(author)}${
+        site ? `, via ${escapeHtml(site)}` : ""
+      }${url ? ` (<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>)` : ""}. Licensed under ${escapeHtml(license)}.`;
+    } else if (format === "mla") {
+      const pubPart = site ? `${site}, ` : "";
+      plain = `${author}. "${title}." ${pubPart}${year}${url ? `, ${url}` : ""}.`;
+      html = `${escapeHtml(author)}. &ldquo;${escapeHtml(title)}.&rdquo; ${
+        site ? `<em>${escapeHtml(site)}</em>, ` : ""
+      }${escapeHtml(year)}${url ? `, ${escapeHtml(url)}` : ""}.`;
+    } else if (format === "chicago") {
+      const pubPart = site ? `${site}. ` : "";
+      plain = `${author}. ${year}. "${title}." ${pubPart}${url}`;
+      html = `${escapeHtml(author)}. ${escapeHtml(year)}. &ldquo;${escapeHtml(title)}.&rdquo; ${
+        site ? `<em>${escapeHtml(site)}</em>. ` : ""
+      }${escapeHtml(url)}`;
+    } else {
+      // APA 7th
+      const typeTag = type === "image" ? " [Image]" : type === "video" ? " [Video]" : type === "ai" ? " [AI-assisted output]" : "";
+      const pubPart = site ? `${site}. ` : "";
+      plain = `${author}. (${year}). ${title}${typeTag}. ${pubPart}${url}`;
+      html = `${escapeHtml(author)}. (${escapeHtml(year)}). <em>${escapeHtml(title)}</em>${escapeHtml(typeTag)}. ${escapeHtml(pubPart)}${escapeHtml(url)}`;
+    }
+
+    $("#citation-output").innerHTML = html;
+    return { plain, html, formatLabel: formatLabels[format], title };
+  }
+
+  function renderLibrary() {
+    const query = ($("#library-search").value || "").trim().toLowerCase();
+    const list = $("#library-list");
+    $("#library-count").textContent = state.citations.length;
+
+    const filtered = state.citations.filter(
+      (c) =>
+        c.plain.toLowerCase().includes(query) ||
+        c.formatLabel.toLowerCase().includes(query)
+    );
+
+    if (!filtered.length) {
+      list.innerHTML = `<p class="empty-state">${
+        state.citations.length ? "No citations match your search." : "No saved citations yet. Build one above and click “Save to Library”."
+      }</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map(
+        (c) => `
+        <div class="library-item">
+          <div>
+            <div class="library-item-text">${c.html}</div>
+            <div class="library-item-meta">${escapeHtml(c.formatLabel)} • Saved ${escapeHtml(c.savedAt)}</div>
+          </div>
+          <div class="library-item-actions">
+            <button class="btn btn-secondary btn-sm" type="button" data-copy-id="${c.id}">Copy</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-del-id="${c.id}" aria-label="Delete citation">✕</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    list.querySelectorAll("[data-copy-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = state.citations.find((x) => x.id === btn.dataset.copyId);
+        if (found) copyText(found.plain, "Citation copied!");
+      });
+    });
+
+    list.querySelectorAll("[data-del-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.citations = state.citations.filter((x) => x.id !== btn.dataset.delId);
+        saveState();
+        renderLibrary();
+        renderDashboard();
+        showToast("Citation removed");
+      });
+    });
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(successMsg);
+    }
+  }
+
+  /* Quiz */
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+
+  function renderQuiz() {
+    const shell = $("#quiz-shell");
+    const total = DATA.quizQuestions.length;
+
+    if (quizIndex >= total) {
+      const pct = Math.round((quizScore / total) * 100);
+      let tier = "Copyright Novice";
+      if (pct >= 90) tier = "CiteSmart Champion";
+      else if (pct >= 70) tier = "Fair Use Explorer";
+      else if (pct >= 50) tier = "Attribution Apprentice";
+
+      if (state.bestQuizScore === null || quizScore > state.bestQuizScore) {
+        state.bestQuizScore = quizScore;
+        saveState();
+        renderDashboard();
+      }
+      addActivity("Completed Quiz", `Scored ${quizScore}/${total} — ${tier}`, pct >= 70 ? "badge-success" : "badge-warning");
+
+      shell.innerHTML = `
+        <div class="quiz-result-box">
+          <span class="badge badge-teal">${escapeHtml(tier)}</span>
+          <div class="quiz-result-score">${quizScore} / ${total}</div>
+          <p class="muted">You answered ${pct}% of copyright awareness scenarios correctly.</p>
+          <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" type="button" id="quiz-retry-btn">Retake Quiz</button>
+            <button class="btn btn-secondary" type="button" data-goto-inner="learn">Review Guides</button>
+          </div>
+        </div>
+      `;
+
+      $("#quiz-retry-btn").addEventListener("click", () => {
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        renderQuiz();
+      });
+      shell.querySelector("[data-goto-inner]").addEventListener("click", () => switchView("learn"));
+      return;
+    }
+
+    const q = DATA.quizQuestions[quizIndex];
+    const progressPct = Math.round((quizIndex / total) * 100);
+
+    shell.innerHTML = `
+      <div class="quiz-top">
+        <span class="badge badge-teal">${escapeHtml(q.category)}</span>
+        <span class="score-pill">Question ${quizIndex + 1} of ${total} • Score: ${quizScore}</span>
+      </div>
+      <div class="quiz-progress-track">
+        <div class="progress-fill" style="width: ${progressPct}%"></div>
+      </div>
+      <p class="quiz-question">${escapeHtml(q.question)}</p>
+      <div class="quiz-options">
+        ${q.options
+          .map(
+            (opt, idx) =>
+              `<button class="quiz-option" type="button" data-opt="${idx}">${escapeHtml(opt)}</button>`
+          )
+          .join("")}
+      </div>
+      <div id="quiz-feedback-slot"></div>
+    `;
+
+    shell.querySelectorAll(".quiz-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const chosen = Number(btn.dataset.opt);
+        const correct = q.answer;
+        if (chosen === correct) quizScore++;
+
+        shell.querySelectorAll(".quiz-option").forEach((b, i) => {
+          b.disabled = true;
+          if (i === correct) b.classList.add("correct");
+          else if (i === chosen) b.classList.add("wrong");
+        });
+
+        const isRight = chosen === correct;
+        $("#quiz-feedback-slot").innerHTML = `
+          <div class="quiz-feedback">
+            <strong>${isRight ? "✅ Correct!" : "❌ Not quite."}</strong>
+            <p style="margin: 0.3rem 0 0.85rem;">${escapeHtml(q.explanation)}</p>
+            <button class="btn btn-primary btn-sm" type="button" id="quiz-next-btn">
+              ${quizIndex + 1 === total ? "View Results" : "Next Question →"}
+            </button>
+          </div>
+        `;
+        $("#quiz-next-btn").addEventListener("click", () => {
+          quizIndex++;
+          quizAnswered = false;
+          renderQuiz();
+        });
+      });
+    });
+  }
+
+  /* Learn & Creative Commons Decoder */
+  const ccState = { NC: false, SA: false, ND: false };
+
+  function renderCCDecoder() {
+    const parts = ["BY"];
+    if (ccState.NC) parts.push("NC");
+    if (ccState.SA) parts.push("SA");
+    if (ccState.ND) parts.push("ND");
+
+    $("#cc-combo-label").textContent = `CC ${parts.join("-")} 4.0`;
+
+    $$(".cc-pill[data-cc]").forEach((btn) => {
+      const code = btn.dataset.cc;
+      if (code === "BY") return;
+      const active = ccState[code];
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    const allowed = ["Share (copy & redistribute)"];
+    if (!ccState.ND) allowed.push("Adapt (remix, transform, build upon)");
+    if (!ccState.NC) allowed.push("Commercial use permitted");
+
+    const restricted = [];
+    if (ccState.NC) restricted.push("No commercial use without permission");
+    if (ccState.ND) restricted.push("Cannot distribute remixed/adapted versions");
+    if (!restricted.length) restricted.push("No extra content restrictions beyond credit");
+
+    const required = ["Credit the creator (TASL format)", "Indicate if changes were made"];
+    if (ccState.SA) required.push("Share adaptations under the same CC license");
+
+    $("#cc-result-grid").innerHTML = `
+      <div class="cc-info-box">
+        <h3>✅ Permitted</h3>
+        <ul>${allowed.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+      </div>
+      <div class="cc-info-box">
+        <h3>⛔ Restricted</h3>
+        <ul>${restricted.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+      </div>
+      <div class="cc-info-box">
+        <h3>📋 Required</h3>
+        <ul>${required.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+      </div>
+    `;
+  }
+
+  function renderGuides() {
+    const query = ($("#guides-search").value || "").trim().toLowerCase();
+    const grid = $("#guides-grid");
+    const items = DATA.guides.filter(
+      (g) =>
+        g.title.toLowerCase().includes(query) ||
+        g.body.toLowerCase().includes(query) ||
+        g.tag.toLowerCase().includes(query)
+    );
+
+    if (!items.length) {
+      grid.innerHTML = `<p class="empty-state">No guides match your filter.</p>`;
+      return;
+    }
+
+    grid.innerHTML = items
+      .map((g) => {
+        const done = state.completedGuides.includes(g.id);
+        return `
+        <article class="card guide-card">
+          <div><span class="badge badge-teal">${escapeHtml(g.tag)}</span></div>
+          <h3>${escapeHtml(g.title)}</h3>
+          <p>${escapeHtml(g.body)}</p>
+          <div class="guide-card-foot">
+            <span class="muted" style="font-size: 0.78rem;">${done ? "Completed" : "Unread guide"}</span>
+            <button class="btn ${done ? "btn-secondary" : "btn-primary"} btn-sm" type="button" data-guide-toggle="${g.id}">
+              ${done ? "✓ Read" : "Mark Read"}
+            </button>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-guide-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.guideToggle;
+        if (state.completedGuides.includes(id)) {
+          state.completedGuides = state.completedGuides.filter((x) => x !== id);
+        } else {
+          state.completedGuides.push(id);
+          const g = DATA.guides.find((x) => x.id === id);
+          if (g) addActivity("Read Guide", g.title, "badge-teal");
+        }
+        saveState();
+        renderGuides();
+        renderDashboard();
+      });
+    });
+  }
+
+  /* Event Wiring */
+  function initEvents() {
+    $("#theme-toggle-side").addEventListener("click", toggleTheme);
+    $("#theme-toggle-mobile").addEventListener("click", toggleTheme);
+
+    $$(".nav-btn, .bottom-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    $$("[data-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.goto));
+    });
+
+    $("#next-tip-btn").addEventListener("click", () => {
+      state.tipIndex = (state.tipIndex + 1) % DATA.tips.length;
+      saveState();
+      renderDashboard();
+    });
+
+    $("#clear-history-btn").addEventListener("click", () => {
+      state.activity = [];
+      saveState();
+      renderDashboard();
+      showToast("Activity cleared");
+    });
+
+    /* Checker */
+    $("#checker-form").addEventListener("change", evaluateChecker);
+    $$("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+    $("#save-check-btn").addEventListener("click", () => {
+      const res = evaluateChecker();
+      const title = $("#scenario-title").value.trim() || "Untitled scenario";
+      state.checksCount += 1;
+      addActivity(`Checked: ${title}`, res.heading, res.badgeClass);
+      showToast("Scenario saved to history");
+    });
+
+    /* Citation Builder */
+    $("#cite-form").addEventListener("input", buildCitation);
+    $("#cite-form").addEventListener("change", buildCitation);
+    $("#cite-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const built = buildCitation();
+      state.citations.unshift({
+        id: String(Date.now()),
+        plain: built.plain,
+        html: built.html,
+        formatLabel: built.formatLabel,
+        savedAt: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })
+      });
+      saveState();
+      renderLibrary();
+      addActivity("Saved Citation", `${built.formatLabel} — ${built.title}`, "badge-success");
+      showToast("Citation saved to library");
+    });
+
+    $("#cite-reset-btn").addEventListener("click", () => {
+      $("#cite-author").value = "";
+      $("#cite-year").value = "";
+      $("#cite-source-title").value = "";
+      $("#cite-site").value = "";
+      $("#cite-url").value = "";
+      buildCitation();
+    });
+
+    $("#copy-citation-btn").addEventListener("click", () => {
+      const { plain } = buildCitation();
+      copyText(plain, "Citation copied!");
+    });
+
+    $("#copy-html-btn").addEventListener("click", () => {
+      const { html } = buildCitation();
+      copyText(html, "HTML attribution copied!");
+    });
+
+    $("#library-search").addEventListener("input", renderLibrary);
+
+    $("#export-citations-btn").addEventListener("click", () => {
+      if (!state.citations.length) {
+        showToast("No citations to export yet");
+        return;
+      }
+      const text = state.citations.map((c, i) => `${i + 1}. [${c.formatLabel}] ${c.plain}`).join("\n\n");
+      const blob = new Blob([text], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "citesmart-citations.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Exported citesmart-citations.txt");
+    });
+
+    /* CC Decoder */
+    $$(".cc-pill[data-cc]").forEach((btn) => {
+      const code = btn.dataset.cc;
+      if (code === "BY") return;
+      btn.addEventListener("click", () => {
+        if (code === "SA" && !ccState.SA) ccState.ND = false;
+        if (code === "ND" && !ccState.ND) ccState.SA = false;
+        ccState[code] = !ccState[code];
+        renderCCDecoder();
+      });
+    });
+
+    $("#guides-search").addEventListener("input", renderGuides);
+  }
+
+  /* Service Worker registration (safe on http/https only) */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        /* ignore registration errors in local preview */
+      });
+    });
+  }
+
+  /* Boot */
+  applyTheme(state.theme);
+  initEvents();
+  evaluateChecker();
+  buildCitation();
+  renderLibrary();
+  renderQuiz();
+  renderCCDecoder();
+  renderGuides();
+  renderDashboard();
+})();

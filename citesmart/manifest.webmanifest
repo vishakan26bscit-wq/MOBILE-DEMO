@@ -1,0 +1,17 @@
+{
+  "name": "CiteSmart — Copyright Awareness",
+  "short_name": "CiteSmart",
+  "description": "Responsive copyright awareness, fair use checker, citation builder, and Creative Commons license decoder.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F7F8",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
