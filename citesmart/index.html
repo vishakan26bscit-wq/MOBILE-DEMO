@@ -1515,6 +1515,62 @@
           <div class="badges-grid" id="achievements-grid">
             <!-- Populated by app.js -->
           </div>
+
+          <!-- Student Feedback System -->
+          <article class="card feedback-card" aria-labelledby="feedback-heading" style="margin-top: 1.5rem;">
+            <div class="card-head">
+              <div>
+                <span class="badge badge-teal">Feedback System</span>
+                <h2 id="feedback-heading" style="margin-top: 0.4rem;">Share Your Feedback</h2>
+                <p class="muted">Help improve CiteSmart by sharing suggestions, ratings, or reporting issues.</p>
+              </div>
+              <span class="score-pill" id="feedback-count-pill">0 submitted</span>
+            </div>
+
+            <form id="feedback-form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="fb-name">Student Name (optional)</label>
+                  <input id="fb-name" type="text" placeholder="e.g., Arjun Kumar" />
+                </div>
+                <div class="field">
+                  <label for="fb-category">Category</label>
+                  <select id="fb-category">
+                    <option value="General Feedback">General Feedback</option>
+                    <option value="Lesson Content">Lesson Content</option>
+                    <option value="Quiz & Scenarios">Quiz &amp; Scenarios</option>
+                    <option value="Feature Suggestion">Feature Suggestion</option>
+                    <option value="Bug / UI Issue">Bug / UI Issue</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Rating</label>
+                <div class="star-rating" id="fb-stars" role="radiogroup" aria-label="Rate CiteSmart from 1 to 5 stars">
+                  <button type="button" class="star-btn active" data-star="1" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn active" data-star="2" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn active" data-star="3" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn active" data-star="4" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn active" data-star="5" aria-label="5 stars">★</button>
+                  <span class="muted" id="fb-rating-label" style="font-size: 0.84rem; margin-left: 0.4rem;">5 / 5</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fb-message">Your Feedback</label>
+                <textarea id="fb-message" rows="3" placeholder="Tell us what you liked or what we can improve..." required></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Submit Feedback</button>
+              </div>
+            </form>
+
+            <div class="feedback-history" id="feedback-list">
+              <!-- Populated by app.js -->
+            </div>
+          </article>
         </section>
 
         <!-- View 9: Student Login & Registration -->

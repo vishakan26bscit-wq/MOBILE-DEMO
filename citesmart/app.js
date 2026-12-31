@@ -10,6 +10,7 @@
     activity: [],
     completedGuides: [],
     completedModules: [],
+    feedbackList: [],
     bestQuizScore: null,
     tipIndex: 0,
     students: [],
@@ -1541,6 +1542,99 @@
     syncModuleButtons();
   }
 
+  /* Student Feedback System */
+  let feedbackRating = 5;
+  function updateStarUI(val) {
+    feedbackRating = val;
+    $$("#fb-stars .star-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.star) <= val);
+    });
+    const lbl = $("#fb-rating-label");
+    if (lbl) lbl.textContent = `${val} / 5`;
+  }
+
+  function renderFeedback() {
+    const list = $("#feedback-list");
+    const pill = $("#feedback-count-pill");
+    if (!list) return;
+    if (!Array.isArray(state.feedbackList)) state.feedbackList = [];
+    if (pill) pill.textContent = `${state.feedbackList.length} submitted`;
+
+    if (!state.feedbackList.length) {
+      list.innerHTML = `<p class="empty-state">No feedback submitted yet. Be the first to share your thoughts!</p>`;
+      return;
+    }
+
+    list.innerHTML = state.feedbackList
+      .map(
+        (fb) => `
+        <div class="feedback-item">
+          <div class="feedback-item-head">
+            <div>
+              <strong>${escapeHtml(fb.name)}</strong>
+              <span class="badge badge-teal" style="margin-left: 0.4rem;">${escapeHtml(fb.category)}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="color:#f59e0b; font-size:0.9rem;">${"★".repeat(fb.rating)}${"☆".repeat(5 - fb.rating)}</span>
+              <button class="btn btn-ghost btn-sm" type="button" data-del-fb="${escapeHtml(fb.id)}" aria-label="Delete feedback">✕</button>
+            </div>
+          </div>
+          <p>${escapeHtml(fb.message)}</p>
+          <small>Submitted ${escapeHtml(fb.createdAt)}</small>
+        </div>`
+      )
+      .join("");
+
+    list.querySelectorAll("[data-del-fb]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.feedbackList = state.feedbackList.filter((x) => x.id !== btn.dataset.delFb);
+        saveState();
+        renderFeedback();
+        showToast("Feedback removed");
+      });
+    });
+  }
+
+  function initFeedback() {
+    const form = $("#feedback-form");
+    if (!form) return;
+
+    $$("#fb-stars .star-btn").forEach((btn) => {
+      btn.addEventListener("click", () => updateStarUI(Number(btn.dataset.star)));
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = $("#fb-message").value.trim();
+      if (!message) {
+        showToast("Please write a short feedback message");
+        $("#fb-message").focus();
+        return;
+      }
+      const student = getCurrentStudent();
+      const name = $("#fb-name").value.trim() || (student ? student.name : "Anonymous Student");
+      const category = $("#fb-category").value;
+
+      if (!Array.isArray(state.feedbackList)) state.feedbackList = [];
+      state.feedbackList.unshift({
+        id: String(Date.now()),
+        name,
+        category,
+        rating: feedbackRating,
+        message,
+        createdAt: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+      });
+      saveState();
+      form.reset();
+      updateStarUI(5);
+      renderFeedback();
+      addActivity("Submitted Feedback", `${category} (${feedbackRating}/5★)`, "badge-success");
+      showToast("Thank you for your feedback!");
+    });
+
+    renderFeedback();
+  }
+
   /* Boot */
   applyTheme(state.theme);
   initEvents();
@@ -1557,5 +1651,6 @@
   renderDashboard();
   renderAuthUI();
   initModuleTracking();
+  initFeedback();
   initGlobalSearch();
 })();
