@@ -1307,6 +1307,176 @@ select:focus {
 }
 
 /* Mobile Bottom Nav */
+/* Examples, Resources & Progress Views */
+.chip.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .chip.active {
+  color: #062825;
+}
+
+.examples-grid,
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.example-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.example-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.example-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.compare-box {
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.compare-box strong {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.compare-box.dont {
+  background: var(--danger-soft);
+  color: var(--text);
+}
+
+.compare-box.dont strong {
+  color: var(--danger);
+}
+
+.compare-box.do {
+  background: var(--success-soft);
+  color: var(--text);
+}
+
+.compare-box.do strong {
+  color: var(--success);
+}
+
+.example-why {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.resource-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.resource-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.resource-link:hover {
+  text-decoration: underline;
+}
+
+.tool-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.progress-hero-card {
+  background:
+    radial-gradient(480px circle at 95% 15%, rgba(13, 148, 136, 0.14), transparent 60%),
+    var(--surface);
+}
+
+.progress-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.progress-big-pct {
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  font-weight: 850;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.achievement-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  opacity: 0.62;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.achievement-card.unlocked {
+  opacity: 1;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.achievement-icon {
+  font-size: 1.6rem;
+}
+
+.achievement-card small {
+  color: var(--text-subtle);
+  font-size: 0.78rem;
+}
+
+/* Mobile Bottom Nav */
 .bottom-nav {
   display: none;
   position: fixed;
@@ -1314,21 +1484,21 @@ select:focus {
   z-index: 25;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(5, 1fr);
+  padding: 0.35rem 0.15rem calc(0.35rem + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .bottom-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.4rem 0.2rem;
+  gap: 0.18rem;
+  padding: 0.4rem 0.1rem;
   border: 0;
   background: transparent;
   color: var(--text-subtle);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1374,7 +1544,8 @@ select:focus {
   }
 
   .stats-grid,
-  .feature-grid {
+  .feature-grid,
+  .badges-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -1413,7 +1584,11 @@ select:focus {
   .form-row,
   .cc-result-grid,
   .guides-grid,
-  .feature-grid {
+  .feature-grid,
+  .examples-grid,
+  .resources-grid,
+  .example-compare,
+  .badges-grid {
     grid-template-columns: 1fr;
   }
 

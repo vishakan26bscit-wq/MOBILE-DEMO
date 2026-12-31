@@ -229,5 +229,101 @@ window.CITESMART_DATA = {
       title: "AI-Assisted Work & Responsible Citation",
       body: "Always verify AI outputs for factual accuracy and avoid prompting models to copy living artists’ exact protected works. Disclose when AI assisted with brainstorming, drafting, or visuals, and follow your school or publisher’s citation style."
     }
+  ],
+
+  examples: [
+    {
+      category: "Images",
+      title: "Using a Photo in a Student Presentation",
+      verdict: "Caution — Cite & Verify",
+      badgeClass: "badge-warning",
+      dont: "Copying a watermarked stock photo or random Google Image result without checking its license or crediting the photographer.",
+      do: "Selecting a CC BY or CC0 image (e.g., from Wikimedia Commons) and placing a short TASL credit beneath the slide.",
+      why: "Even in classrooms, respecting licenses builds strong habits—and publishing the deck online without permission can violate copyright."
+    },
+    {
+      category: "Music & Video",
+      title: "Background Song in a Campus Event Reel",
+      verdict: "High Risk if Unlicensed",
+      badgeClass: "badge-danger",
+      dont: "Adding 25 seconds of a trending chart song because of the '30-second rule' myth.",
+      do: "Using royalty-free or CC BY music from a verified library and crediting the artist in the video caption.",
+      why: "There is no universal 30-second exception. Automated Content ID systems can mute, block, or flag unauthorized music clips."
+    },
+    {
+      category: "School & Research",
+      title: "Quoting a Research Paper in an Essay",
+      verdict: "Allowed with Citation",
+      badgeClass: "badge-success",
+      dont: "Pasting two paragraphs verbatim without quotation marks or changing a few words without naming the author.",
+      do: "Using a brief direct quote or accurate paraphrase with an in-text citation and full APA/MLA/Chicago reference.",
+      why: "Brief quotation for commentary or analysis is standard scholarly practice and avoids both plagiarism and infringement."
+    },
+    {
+      category: "Social Media",
+      title: "Reposting Another Creator's Infographic",
+      verdict: "Ask Permission First",
+      badgeClass: "badge-danger",
+      dont: "Cropping out the creator's watermark and reposting with only 'DM for credit'.",
+      do: "Sharing via the platform's built-in repost button or asking written permission before uploading a copy.",
+      why: "Removing attribution and uploading someone else's full graphic directly substitutes for the original post."
+    },
+    {
+      category: "Creative Commons",
+      title: "Remixing a CC BY-SA Poster for a Club",
+      verdict: "Allowed with ShareAlike",
+      badgeClass: "badge-success",
+      dont: "Editing the poster and slapping 'All Rights Reserved' on your club's new version.",
+      do: "Crediting the original designer, noting your changes, and sharing the remix under CC BY-SA.",
+      why: "ShareAlike (SA) keeps open works open—every adapted version must carry the same or a compatible license."
+    },
+    {
+      category: "AI & Tech",
+      title: "Using AI-Generated Diagrams in a Report",
+      verdict: "Disclose Transparently",
+      badgeClass: "badge-teal",
+      dont: "Submitting AI-created text or visuals as purely your own original research without telling your instructor.",
+      do: "Adding a clear note with the AI tool name, date, and how you used it, plus verifying all factual claims.",
+      why: "Transparency protects academic integrity and helps readers evaluate the reliability and authorship of your work."
+    }
+  ],
+
+  resources: [
+    {
+      type: "Media Library",
+      name: "Wikimedia Commons",
+      desc: "Millions of freely usable images, sounds, and videos with clear Creative Commons or Public Domain tags.",
+      url: "https://commons.wikimedia.org/"
+    },
+    {
+      type: "Search Engine",
+      name: "Openverse (CC Search)",
+      desc: "Search across 800M+ openly licensed images and audio files filtered by commercial use or modification rights.",
+      url: "https://openverse.org/"
+    },
+    {
+      type: "Photography",
+      name: "Unsplash",
+      desc: "High-resolution photographs free to use under the Unsplash License (attribution is still appreciated!).",
+      url: "https://unsplash.com/"
+    },
+    {
+      type: "License Deeds",
+      name: "Creative Commons Licenses",
+      desc: "Official plain-language summaries and legal deeds for CC BY, NC, SA, ND, and CC0 licenses.",
+      url: "https://creativecommons.org/share-your-work/cclicenses/"
+    },
+    {
+      type: "Public Domain",
+      name: "Library of Congress Free to Use",
+      desc: "Historical photos, maps, and recordings identified as having no known copyright restrictions.",
+      url: "https://www.loc.gov/free-to-use/"
+    },
+    {
+      type: "Citation Guide",
+      name: "Purdue OWL Citation Style Guide",
+      desc: "Trusted reference examples for formatting APA 7th, MLA 9th, and Chicago-style bibliographies.",
+      url: "https://owl.purdue.edu/"
+    }
   ]
 };

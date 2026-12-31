@@ -131,6 +131,127 @@
         )
         .join("");
     }
+
+    renderProgress();
+  }
+
+  /* Examples */
+  let activeExampleFilter = "All";
+  function renderExamples() {
+    const grid = $("#examples-grid");
+    if (!grid) return;
+    const items = activeExampleFilter === "All"
+      ? DATA.examples
+      : DATA.examples.filter((ex) => ex.category === activeExampleFilter);
+
+    grid.innerHTML = items
+      .map(
+        (ex) => `
+        <article class="card example-card">
+          <div class="example-card-head">
+            <span class="badge badge-teal">${escapeHtml(ex.category)}</span>
+            <span class="badge ${ex.badgeClass}">${escapeHtml(ex.verdict)}</span>
+          </div>
+          <h3>${escapeHtml(ex.title)}</h3>
+          <div class="example-compare">
+            <div class="compare-box dont">
+              <strong>✕ Avoid</strong>
+              ${escapeHtml(ex.dont)}
+            </div>
+            <div class="compare-box do">
+              <strong>✓ Better Practice</strong>
+              ${escapeHtml(ex.do)}
+            </div>
+          </div>
+          <p class="example-why"><strong>Why:</strong> ${escapeHtml(ex.why)}</p>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* Resources */
+  function renderResources() {
+    const grid = $("#resources-grid");
+    if (!grid) return;
+    grid.innerHTML = DATA.resources
+      .map(
+        (res) => `
+        <article class="card resource-card">
+          <div><span class="badge badge-teal">${escapeHtml(res.type)}</span></div>
+          <h3>${escapeHtml(res.name)}</h3>
+          <p>${escapeHtml(res.desc)}</p>
+          <a class="resource-link" href="${escapeHtml(res.url)}" target="_blank" rel="noopener noreferrer">
+            Visit resource →
+          </a>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* Progress & Achievements */
+  function renderProgress() {
+    const bigPct = $("#progress-big-pct");
+    if (!bigPct) return;
+
+    const guidesRatio = state.completedGuides.length / DATA.guides.length;
+    const quizRatio = (state.bestQuizScore || 0) / DATA.quizQuestions.length;
+    const checkRatio = Math.min(state.checksCount / 2, 1);
+    const citeRatio = Math.min(state.citations.length / 2, 1);
+    const overall = Math.round(((guidesRatio * 0.4) + (quizRatio * 0.4) + (checkRatio * 0.1) + (citeRatio * 0.1)) * 100);
+
+    let level = "Getting Started";
+    if (overall >= 85) level = "CiteSmart Champion";
+    else if (overall >= 60) level = "Fair Use Explorer";
+    else if (overall >= 30) level = "Attribution Apprentice";
+
+    bigPct.textContent = `${overall}%`;
+    $("#progress-overall-bar").style.width = `${overall}%`;
+    $("#progress-level-badge").textContent = level;
+    $("#prog-guides").textContent = `${state.completedGuides.length}/${DATA.guides.length}`;
+    $("#prog-quiz").textContent = state.bestQuizScore === null ? "—" : `${state.bestQuizScore}/${DATA.quizQuestions.length}`;
+    $("#prog-checks").textContent = state.checksCount;
+    $("#prog-citations").textContent = state.citations.length;
+
+    const badges = [
+      {
+        icon: "📖",
+        title: "First Guide",
+        desc: "Read 1 awareness guide",
+        unlocked: state.completedGuides.length >= 1
+      },
+      {
+        icon: "🎓",
+        title: "Guide Scholar",
+        desc: "Complete all 6 guides",
+        unlocked: state.completedGuides.length >= DATA.guides.length
+      },
+      {
+        icon: "✍️",
+        title: "Smart Citer",
+        desc: "Save your first citation",
+        unlocked: state.citations.length >= 1
+      },
+      {
+        icon: "🏆",
+        title: "Quiz Champion",
+        desc: "Score 8/10 or higher on quiz",
+        unlocked: (state.bestQuizScore || 0) >= 8
+      }
+    ];
+
+    $("#achievements-grid").innerHTML = badges
+      .map(
+        (b) => `
+        <article class="achievement-card ${b.unlocked ? "unlocked" : ""}">
+          <span class="achievement-icon" aria-hidden="true">${b.icon}</span>
+          <strong>${escapeHtml(b.title)}</strong>
+          <small>${escapeHtml(b.desc)}</small>
+          <span class="badge ${b.unlocked ? "badge-success" : "badge-teal"}" style="margin-top: 0.25rem;">
+            ${b.unlocked ? "Unlocked" : "Locked"}
+          </span>
+        </article>`
+      )
+      .join("");
   }
 
   /* Fair Use & Risk Checker */
@@ -687,6 +808,14 @@
     });
 
     $("#guides-search").addEventListener("input", renderGuides);
+
+    $$("[data-ex-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeExampleFilter = btn.dataset.exFilter;
+        $$("[data-ex-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderExamples();
+      });
+    });
   }
 
   /* Service Worker registration (safe on http/https only) */
@@ -707,5 +836,7 @@
   renderQuiz();
   renderCCDecoder();
   renderGuides();
+  renderExamples();
+  renderResources();
   renderDashboard();
 })();
