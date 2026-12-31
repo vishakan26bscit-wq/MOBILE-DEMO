@@ -1668,6 +1668,33 @@ select:focus {
   margin-bottom: 1.5rem;
 }
 
+.image-card {
+  margin-bottom: 1.5rem;
+}
+
+.image-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+
+.image-step-pill {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .image-steps-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .video-card {
   margin-bottom: 1.5rem;
 }
