@@ -194,51 +194,87 @@
             </div>
           </div>
 
-          <!-- Stats Row -->
-          <div class="stats-grid" aria-label="Your CiteSmart progress">
-            <article class="stat-card">
-              <span class="stat-label">Scenarios Checked</span>
-              <strong class="stat-value" id="stat-checks">0</strong>
-              <span class="stat-hint">Fair use evaluations</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-label">Saved Citations</span>
-              <strong class="stat-value" id="stat-citations">0</strong>
-              <span class="stat-hint">In local library</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-label">Quiz Best Score</span>
-              <strong class="stat-value" id="stat-quiz">—</strong>
-              <span class="stat-hint">Out of 10 questions</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-label">Guides Completed</span>
-              <strong class="stat-value" id="stat-guides">0/6</strong>
-              <span class="stat-hint">Awareness modules</span>
-            </article>
+          <!-- Dashboard Overview: Learning Progress, Scores & Lessons -->
+          <div class="card dashboard-overview" aria-label="Learning progress overview">
+            <div class="card-head">
+              <div>
+                <h2>Your Learning Dashboard</h2>
+                <p class="muted" id="dash-level-sub">Track your lessons, quiz scores, and overall progress.</p>
+              </div>
+              <div class="dash-progress-pill">
+                <span class="badge badge-teal" id="dash-level-badge">Getting Started</span>
+                <strong id="dash-overall-pct">0%</strong>
+              </div>
+            </div>
+            <div class="progress-track" style="height: 10px;">
+              <div class="progress-fill" id="dash-overall-bar" style="width: 0%"></div>
+            </div>
+
+            <div class="dash-scores-row">
+              <div class="dash-score-box">
+                <span class="dash-score-label">Quiz Score</span>
+                <strong id="dash-quiz-score">—</strong>
+                <div class="progress-track mini"><div class="progress-fill" id="dash-quiz-bar" style="width: 0%"></div></div>
+              </div>
+              <div class="dash-score-box">
+                <span class="dash-score-label">Lessons Read</span>
+                <strong id="dash-lessons-score">0 / 6</strong>
+                <div class="progress-track mini"><div class="progress-fill" id="dash-lessons-bar" style="width: 0%"></div></div>
+              </div>
+              <div class="dash-score-box">
+                <span class="dash-score-label">Fair Use Checks</span>
+                <strong id="dash-checks-score">0</strong>
+                <span class="stat-hint">Saved evaluations</span>
+              </div>
+              <div class="dash-score-box">
+                <span class="dash-score-label">Citations Saved</span>
+                <strong id="dash-citations-score">0</strong>
+                <span class="stat-hint">Local library</span>
+              </div>
+            </div>
           </div>
 
-          <!-- Daily Tip + Recent Activity -->
+          <!-- Lessons Quick List + Recent Activity -->
           <div class="two-col-grid">
-            <article class="card tip-card">
-              <div class="card-head">
-                <h2>Daily Copyright Tip</h2>
-                <button class="btn-link" id="next-tip-btn" type="button">Next tip →</button>
-              </div>
-              <span class="badge badge-teal" id="tip-category">Myth Buster</span>
-              <h3 id="tip-title"></h3>
-              <p id="tip-body"></p>
-            </article>
-
             <article class="card">
               <div class="card-head">
-                <h2>Recent Activity</h2>
-                <button class="btn-link" id="clear-history-btn" type="button">Clear</button>
+                <h2>Lessons</h2>
+                <button class="btn-link" type="button" data-goto="learn">View all →</button>
               </div>
-              <div id="recent-activity-list" class="activity-list">
-                <p class="empty-state">No activity yet. Try checking a scenario or saving a citation!</p>
+              <div id="dash-lessons-list" class="lessons-list">
+                <!-- Populated by app.js -->
               </div>
             </article>
+
+            <div class="stack-col">
+              <article class="card tip-card">
+                <div class="card-head">
+                  <h2>Daily Copyright Tip</h2>
+                  <button class="btn-link" id="next-tip-btn" type="button">Next tip →</button>
+                </div>
+                <span class="badge badge-teal" id="tip-category">Myth Buster</span>
+                <h3 id="tip-title"></h3>
+                <p id="tip-body"></p>
+              </article>
+
+              <article class="card">
+                <div class="card-head">
+                  <h2>Recent Activity</h2>
+                  <button class="btn-link" id="clear-history-btn" type="button">Clear</button>
+                </div>
+                <div id="recent-activity-list" class="activity-list">
+                  <p class="empty-state">No activity yet. Try checking a scenario or saving a citation!</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Legacy Stats IDs hidden? No, keep compact visible stats synced -->
+          <div class="sr-only" aria-hidden="true">
+            <span id="stat-checks">0</span>
+            <span id="stat-citations">0</span>
+            <span id="stat-quiz">—</span>
+            <span id="stat-guides">0/6</span>
           </div>
 
           <p class="disclaimer">

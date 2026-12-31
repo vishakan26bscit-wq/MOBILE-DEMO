@@ -132,7 +132,70 @@
         .join("");
     }
 
+    renderDashboardLessonsAndProgress();
     renderProgress();
+  }
+
+  function renderDashboardLessonsAndProgress() {
+    const guidesRatio = state.completedGuides.length / DATA.guides.length;
+    const quizRatio = (state.bestQuizScore || 0) / DATA.quizQuestions.length;
+    const checkRatio = Math.min(state.checksCount / 2, 1);
+    const citeRatio = Math.min(state.citations.length / 2, 1);
+    const overall = Math.round(((guidesRatio * 0.4) + (quizRatio * 0.4) + (checkRatio * 0.1) + (citeRatio * 0.1)) * 100);
+
+    let level = "Getting Started";
+    if (overall >= 85) level = "CiteSmart Champion";
+    else if (overall >= 60) level = "Fair Use Explorer";
+    else if (overall >= 30) level = "Attribution Apprentice";
+
+    const overallEl = $("#dash-overall-pct");
+    if (!overallEl) return;
+
+    overallEl.textContent = `${overall}%`;
+    $("#dash-overall-bar").style.width = `${overall}%`;
+    $("#dash-level-badge").textContent = level;
+    $("#dash-quiz-score").textContent = state.bestQuizScore === null ? "—" : `${state.bestQuizScore} / ${DATA.quizQuestions.length}`;
+    $("#dash-quiz-bar").style.width = `${Math.round(quizRatio * 100)}%`;
+    $("#dash-lessons-score").textContent = `${state.completedGuides.length} / ${DATA.guides.length}`;
+    $("#dash-lessons-bar").style.width = `${Math.round(guidesRatio * 100)}%`;
+    $("#dash-checks-score").textContent = state.checksCount;
+    $("#dash-citations-score").textContent = state.citations.length;
+
+    const listEl = $("#dash-lessons-list");
+    if (!listEl) return;
+    listEl.innerHTML = DATA.guides
+      .map((g) => {
+        const done = state.completedGuides.includes(g.id);
+        return `
+        <div class="lesson-row">
+          <div class="lesson-row-info">
+            <strong>${escapeHtml(g.title)}</strong>
+            <small>${escapeHtml(g.tag)} • ${done ? "Completed" : "Not read yet"}</small>
+          </div>
+          <div class="lesson-row-actions">
+            <button class="btn ${done ? "btn-secondary" : "btn-primary"} btn-sm" type="button" data-dash-guide="${g.id}">
+              ${done ? "✓ Done" : "Mark Read"}
+            </button>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-dash-guide]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.dashGuide;
+        if (state.completedGuides.includes(id)) {
+          state.completedGuides = state.completedGuides.filter((x) => x !== id);
+        } else {
+          state.completedGuides.push(id);
+          const g = DATA.guides.find((x) => x.id === id);
+          if (g) addActivity("Completed Lesson", g.title, "badge-teal");
+        }
+        saveState();
+        renderGuides();
+        renderDashboard();
+      });
+    });
   }
 
   /* Examples */
