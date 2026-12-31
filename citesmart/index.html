@@ -94,21 +94,39 @@
       <main id="main-content" class="content" tabindex="-1">
         <!-- View 1: Home Dashboard -->
         <section id="view-home" class="view active" aria-labelledby="home-title">
-          <div class="hero-card">
+          <div class="hero-card hero-enhanced">
+            <div class="hero-glow" aria-hidden="true"></div>
             <div class="hero-content">
-              <span class="eyebrow">Copyright Awareness Companion</span>
-              <h1 id="home-title">Use creative work ethically. Cite every source clearly.</h1>
+              <span class="eyebrow eyebrow-pill">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                Copyright Awareness Companion
+              </span>
+              <h1 id="home-title">Create boldly. <span class="text-gradient">Cite honestly.</span></h1>
               <p class="hero-sub">
-                Evaluate fair use risk, decode Creative Commons licenses, generate accurate citations, and test your knowledge—all offline-ready on any device.
+                Master fair use, decode Creative Commons licenses, and build accurate citations with confidence—designed for students, educators, and creators everywhere.
               </p>
               <div class="hero-actions">
-                <button class="btn btn-primary" data-goto="checker">Check Usage Risk</button>
-                <button class="btn btn-secondary" data-goto="cite">Build a Citation</button>
+                <button class="btn btn-primary btn-hero" data-goto="learn">
+                  <span>Start Learning</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+                </button>
+                <button class="btn btn-secondary" data-goto="checker">Check Usage Risk</button>
                 <button class="btn btn-ghost" data-goto="quiz">Take the Quiz</button>
+              </div>
+              <div class="hero-meta" aria-label="App highlights">
+                <span><strong>6</strong> Bite-sized guides</span>
+                <span class="meta-dot" aria-hidden="true">•</span>
+                <span><strong>4</strong> Citation styles</span>
+                <span class="meta-dot" aria-hidden="true">•</span>
+                <span><strong>100%</strong> Offline-ready</span>
               </div>
             </div>
             <div class="hero-visual" aria-hidden="true">
               <div class="traffic-guide">
+                <div class="traffic-guide-head">
+                  <span>Quick License Guide</span>
+                  <span class="badge badge-teal">At a glance</span>
+                </div>
                 <div class="traffic-row green">
                   <span class="dot"></span>
                   <div>
@@ -131,6 +149,44 @@
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Explore Tools Grid -->
+          <div class="feature-section">
+            <div class="feature-section-head">
+              <h2>Explore CiteSmart Tools</h2>
+              <span class="muted">Everything you need for ethical, stress-free attribution</span>
+            </div>
+            <div class="feature-grid">
+              <button class="feature-card" type="button" data-goto="learn">
+                <span class="feature-icon teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+                </span>
+                <strong>Learn &amp; Licenses</strong>
+                <span class="feature-desc">Interactive CC decoder and 6 myth-buster guides.</span>
+              </button>
+              <button class="feature-card" type="button" data-goto="checker">
+                <span class="feature-icon emerald" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                <strong>Fair Use Checker</strong>
+                <span class="feature-desc">Evaluate the 4 factors and get instant risk guidance.</span>
+              </button>
+              <button class="feature-card" type="button" data-goto="cite">
+                <span class="feature-icon amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4v6zm0 0v2a4 4 0 0 1-4 4"/></svg>
+                </span>
+                <strong>Citation Builder</strong>
+                <span class="feature-desc">Generate APA, MLA, Chicago, or TASL attributions.</span>
+              </button>
+              <button class="feature-card" type="button" data-goto="quiz">
+                <span class="feature-icon rose" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+                </span>
+                <strong>Awareness Quiz</strong>
+                <span class="feature-desc">10 real-world scenarios with instant explanations.</span>
+              </button>
             </div>
           </div>
 
