@@ -611,18 +611,38 @@
         )
         .join("");
 
+      const incorrectCount = total - quizScore;
+
       shell.innerHTML = `
         <div class="quiz-result-box">
           <span class="badge badge-teal">${escapeHtml(tier)}</span>
           <div class="quiz-result-score">${quizScore} / ${total}</div>
-          <p class="muted">You answered ${pct}% of the 10 copyright awareness questions correctly.</p>
+          <p class="muted">Automatic score calculated: ${pct}% accuracy across ${total} questions.</p>
+          <div class="quiz-stats-row">
+            <div class="quiz-stat-pill correct">
+              <strong>${quizScore}</strong>
+              <span>Correct</span>
+            </div>
+            <div class="quiz-stat-pill wrong">
+              <strong>${incorrectCount}</strong>
+              <span>Incorrect</span>
+            </div>
+            <div class="quiz-stat-pill">
+              <strong>${pct}%</strong>
+              <span>Accuracy</span>
+            </div>
+            <div class="quiz-stat-pill">
+              <strong>${state.bestQuizScore}/${total}</strong>
+              <span>Best Score</span>
+            </div>
+          </div>
           <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap;">
             <button class="btn btn-primary" type="button" id="quiz-retry-btn">Retake Quiz</button>
             <button class="btn btn-secondary" type="button" data-goto-inner="learn">Review Modules</button>
           </div>
         </div>
         <div class="quiz-review-list">
-          <h3>Answer Review (${total} Questions)</h3>
+          <h3>Correct Answers &amp; Explanations (${total} Questions)</h3>
           ${reviewHtml}
         </div>
       `;

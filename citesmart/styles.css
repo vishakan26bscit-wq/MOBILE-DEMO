@@ -1528,6 +1528,48 @@ select:focus {
   gap: 0.7rem;
 }
 
+.quiz-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.quiz-stat-pill {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.6rem;
+  text-align: center;
+}
+
+.quiz-stat-pill strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-stat-pill span {
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+.quiz-stat-pill.correct strong {
+  color: var(--success);
+}
+
+.quiz-stat-pill.wrong strong {
+  color: var(--danger);
+}
+
+@media (max-width: 600px) {
+  .quiz-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .quiz-review-list h3 {
   margin: 0 0 0.25rem;
   font-size: 1rem;
