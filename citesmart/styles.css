@@ -2548,6 +2548,47 @@ select:focus {
   margin-bottom: 1.35rem;
 }
 
+.glossary-card {
+  margin-top: 0.5rem;
+}
+
+.glossary-search-bar {
+  margin-bottom: 1rem;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.glossary-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 0.95rem;
+}
+
+.glossary-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--primary-ink);
+  margin-bottom: 0.22rem;
+}
+
+.glossary-item p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.44;
+}
+
+@media (max-width: 720px) {
+  .glossary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .scenario-lab-card {
   margin-bottom: 1.35rem;
 }

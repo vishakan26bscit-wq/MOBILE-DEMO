@@ -317,6 +317,33 @@
       .join("");
   }
 
+  /* Searchable Copyright Glossary */
+  function renderGlossary() {
+    const grid = $("#glossary-grid");
+    if (!grid || !DATA.glossary) return;
+    const query = ($("#glossary-search")?.value || "").trim().toLowerCase();
+    const items = DATA.glossary.filter(
+      (g) => g.term.toLowerCase().includes(query) || g.def.toLowerCase().includes(query)
+    );
+    const pill = $("#glossary-count-pill");
+    if (pill) {
+      pill.textContent = `${items.length} ${items.length === 1 ? "term" : "terms"}`;
+    }
+    if (!items.length) {
+      grid.innerHTML = `<p class="empty-state">No glossary terms match “${escapeHtml(query)}”.</p>`;
+      return;
+    }
+    grid.innerHTML = items
+      .map(
+        (g) => `
+        <div class="glossary-item">
+          <strong>${escapeHtml(g.term)}</strong>
+          <p>${escapeHtml(g.def)}</p>
+        </div>`
+      )
+      .join("");
+  }
+
   /* Progress & Achievements */
   function renderProgress() {
     const bigPct = $("#progress-big-pct");
@@ -992,6 +1019,9 @@
 
     $("#guides-search").addEventListener("input", renderGuides);
 
+    const glossarySearch = $("#glossary-search");
+    if (glossarySearch) glossarySearch.addEventListener("input", renderGlossary);
+
     $$("[data-ex-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeExampleFilter = btn.dataset.exFilter;
@@ -1225,6 +1255,7 @@
   renderExamples();
   renderScenarios();
   renderResources();
+  renderGlossary();
   renderDashboard();
   renderAuthUI();
 })();

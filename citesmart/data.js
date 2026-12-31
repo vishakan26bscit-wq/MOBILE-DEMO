@@ -363,5 +363,28 @@ window.CITESMART_DATA = {
       answer: "avoid",
       explanation: "There is no universal '30-second rule' in copyright law. Publicly uploading copyrighted music without a sync license can trigger muting, claims, or takedowns."
     }
+  ],
+
+  glossary: [
+    { term: "Attribution", def: "Crediting the original creator, source, and license when reusing or referencing a work." },
+    { term: "Berne Convention", def: "International treaty giving automatic copyright protection across 180+ member countries without registration." },
+    { term: "Copyright", def: "Legal protection granted automatically to original creative expression fixed in tangible or digital form." },
+    { term: "Creative Commons (CC)", def: "Standardized open licenses that let creators share works publicly under clear permission rules." },
+    { term: "Derivative Work", def: "A new creation adapted from an existing work, such as a remix, translation, collage, or edited video." },
+    { term: "DMCA", def: "Digital Millennium Copyright Act — law governing online copyright takedown notices and platform safe harbors." },
+    { term: "Fair Dealing", def: "Copyright exception (used in India, UK, and others) allowing limited reuse for private study, research, and critique." },
+    { term: "Fair Use", def: "US legal doctrine allowing limited reuse without permission, weighed across purpose, nature, amount, and market effect." },
+    { term: "Intellectual Property (IP)", def: "Creations of the mind protected by law, including copyright, patents, trademarks, and industrial designs." },
+    { term: "License", def: "Official permission granted by a rightsholder specifying how others may copy, share, or modify a work." },
+    { term: "Moral Rights", def: "Creator rights to be credited as author (attribution) and to object to harmful distortion of their work (integrity)." },
+    { term: "Open Access", def: "Research, textbooks, and articles made freely available online with minimal or no access restrictions." },
+    { term: "Plagiarism", def: "Presenting someone else’s words, ideas, visuals, or code as your own without proper credit." },
+    { term: "Public Domain", def: "Works no longer restricted by copyright (expired, waived via CC0, or ineligible) that anyone may reuse freely." },
+    { term: "Royalty-Free", def: "A license where you pay once (or get free access) to use media multiple times without ongoing per-use fees." },
+    { term: "ShareAlike (SA)", def: "Creative Commons rule requiring adaptations of a work to be shared under the same or a compatible license." },
+    { term: "Sync License", def: "Permission to pair a musical composition with moving images in a film, YouTube video, or advertisement." },
+    { term: "TASL", def: "Attribution checklist standing for Title, Author, Source (URL), and License name." },
+    { term: "Watermark", def: "Visible logo or text overlaid on an image/video to signal ownership; removing it is prohibited." },
+    { term: "Work-for-Hire", def: "Content created by an employee or contractor where copyright ownership belongs to the employer or client." }
   ]
 };
