@@ -1,4 +1,4 @@
-const CACHE_NAME = "citesmart-v1";
+const CACHE_NAME = "citesmart-v2";
 const ASSETS = [
   "./",
   "./index.html",

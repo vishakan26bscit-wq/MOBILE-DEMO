@@ -2656,7 +2656,6 @@ select:focus {
   border-top: 1px solid var(--border);
 }
 
-/* Mobile Bottom Nav */
 /* Examples, Resources & Progress Views */
 .chip.active {
   background: var(--primary);
@@ -3069,6 +3068,43 @@ textarea:focus {
 .feedback-item small {
   color: var(--text-subtle);
   font-size: 0.76rem;
+}
+
+/* Global Legal & Educational Disclaimer Footer */
+.site-footer {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem 2.2rem;
+}
+
+.site-footer-inner {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.2rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-subtle);
+}
+
+.site-footer-inner strong {
+  color: var(--text);
+}
+
+.site-footer-meta {
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+
+@media (max-width: 820px) {
+  .site-footer {
+    padding: 0 1rem 5.5rem;
+  }
 }
 
 /* Mobile Bottom Nav */
