@@ -324,6 +324,42 @@ window.CITESMART_DATA = {
       name: "Purdue OWL Citation Style Guide",
       desc: "Trusted reference examples for formatting APA 7th, MLA 9th, and Chicago-style bibliographies.",
       url: "https://owl.purdue.edu/"
+    },
+    {
+      type: "Global IP Agency",
+      name: "WIPO (World Intellectual Property Organization)",
+      desc: "International copyright treaties, Berne Convention guidance, and student-friendly IP learning guides.",
+      url: "https://www.wipo.int/copyright/en/"
+    },
+    {
+      type: "Official Authority",
+      name: "Copyright Office of India",
+      desc: "Official government resource for the Indian Copyright Act, 1957, rules, FAQs, and registration info.",
+      url: "https://copyright.gov.in/"
+    },
+    {
+      type: "Official Authority",
+      name: "U.S. Copyright Office",
+      desc: "Authoritative circulars, Fair Use Index, and plain-language explanations of copyright basics.",
+      url: "https://www.copyright.gov/"
+    },
+    {
+      type: "University Guide",
+      name: "Stanford Copyright & Fair Use Center",
+      desc: "In-depth academic guides, charts, and case summaries covering fair use and academic permissions.",
+      url: "https://fairuse.stanford.edu/"
+    },
+    {
+      type: "Open Courses",
+      name: "MIT OpenCourseWare",
+      desc: "Thousands of free university courses and lecture notes shared openly under Creative Commons licenses.",
+      url: "https://ocw.mit.edu/"
+    },
+    {
+      type: "Public Domain Books",
+      name: "Project Gutenberg",
+      desc: "Over 70,000 free classic eBooks in the Public Domain for reading, research, and study.",
+      url: "https://www.gutenberg.org/"
     }
   ],
 
