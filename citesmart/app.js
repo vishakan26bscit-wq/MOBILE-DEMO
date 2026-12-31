@@ -369,18 +369,33 @@
     $("#prog-checks").textContent = state.checksCount;
     $("#prog-citations").textContent = state.citations.length;
 
+    const completedModsCount = Array.isArray(state.completedModules) ? state.completedModules.length : 0;
+    const totalModsCount = Math.max($$("#view-learn article[aria-labelledby]").length, 14);
+
     const badges = [
       {
         icon: "📖",
-        title: "First Guide",
-        desc: "Read 1 awareness guide",
-        unlocked: state.completedGuides.length >= 1
+        title: "First Lesson",
+        desc: "Complete 1 learning module",
+        unlocked: completedModsCount >= 1
       },
       {
         icon: "🎓",
+        title: "Module Master",
+        desc: `Complete all ${totalModsCount} modules`,
+        unlocked: completedModsCount >= totalModsCount
+      },
+      {
+        icon: "📚",
         title: "Guide Scholar",
-        desc: "Complete all 6 guides",
+        desc: "Complete all 6 awareness guides",
         unlocked: state.completedGuides.length >= DATA.guides.length
+      },
+      {
+        icon: "⚖️",
+        title: "Fair Use Analyst",
+        desc: "Check 1 scenario in Fair Use Checker",
+        unlocked: state.checksCount >= 1
       },
       {
         icon: "✍️",
@@ -389,12 +404,32 @@
         unlocked: state.citations.length >= 1
       },
       {
+        icon: "🗂️",
+        title: "Citation Pro",
+        desc: "Save 3 or more citations",
+        unlocked: state.citations.length >= 3
+      },
+      {
         icon: "🏆",
         title: "Quiz Champion",
         desc: "Score 8/10 or higher on quiz",
         unlocked: (state.bestQuizScore || 0) >= 8
+      },
+      {
+        icon: "🌟",
+        title: "All-Rounder",
+        desc: "Complete 1 lesson, check, citation & quiz",
+        unlocked:
+          completedModsCount >= 1 &&
+          state.checksCount >= 1 &&
+          state.citations.length >= 1 &&
+          state.bestQuizScore !== null
       }
     ];
+
+    const unlockedCount = badges.filter((b) => b.unlocked).length;
+    const pill = $("#badges-count-pill");
+    if (pill) pill.textContent = `${unlockedCount} / ${badges.length} unlocked`;
 
     $("#achievements-grid").innerHTML = badges
       .map(
