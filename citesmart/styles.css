@@ -1668,6 +1668,55 @@ select:focus {
   margin-bottom: 1.5rem;
 }
 
+.rights-card {
+  margin-bottom: 1.5rem;
+}
+
+.rights-columns {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.9rem;
+}
+
+.rights-group {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.05rem 1.1rem;
+}
+
+.rights-group h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+}
+
+.rights-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.46;
+}
+
+.rights-license-note {
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .rights-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
 .protected-card {
   margin-bottom: 1.5rem;
 }
